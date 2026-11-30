@@ -425,6 +425,87 @@ tr.a-faire td { background: #fcfcfe; color: var(--encre-2); }
 .resp-sel:hover { border-color: var(--violet); }
 .lien-btn { border: 0; background: none; padding: 0; color: var(--violet); text-decoration: underline; cursor: pointer; font: inherit; }
 .lien-btn.membre { text-decoration: none; border-bottom: 1px dashed var(--violet); }
+/* ---------- Cartes de tâches, style Asana ---------- */
+.tache, .ptache { display: block; padding: 10px 12px; border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; transition: box-shadow .15s, border-color .15s; }
+.tache:hover, .ptache:hover { border-color: #cbd5e1; box-shadow: 0 4px 14px rgba(42,15,61,.08); }
+.tache-ligne { display: flex; gap: 10px; align-items: flex-start; }
+.bandes { display: flex; gap: 6px; margin-bottom: 8px; }
+.bandes i { display: block; width: 34px; height: 6px; border-radius: 3px; }
+input.rond { appearance: none; -webkit-appearance: none; flex-shrink: 0; width: 18px !important; height: 18px !important; margin-top: 1px !important; border: 1.5px solid #94a3b8; border-radius: 50%; cursor: pointer; display: grid; place-content: center; background: #fff; transition: all .15s; }
+input.rond::before { content: ''; width: 9px; height: 5px; border-left: 2px solid #94a3b8; border-bottom: 2px solid #94a3b8; transform: rotate(-45deg) translate(1px, -1px); opacity: 0; }
+input.rond:hover:not(:disabled)::before { opacity: .7; }
+input.rond:checked { background: #16a34a; border-color: #16a34a; }
+input.rond:checked::before { opacity: 1; border-color: #fff; }
+input.rond:disabled { cursor: default; border-style: dashed; }
+.tache-titre { font-weight: 600; font-size: 14px; line-height: 1.35; }
+.tache.faite .tache-titre, .ptache.faite .tache-titre { color: #94a3b8; }
+.puce-etiq { display: inline-block; padding: 1px 8px; border-radius: 6px; border: 1px solid; font-size: 11px; font-weight: 600; white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.tache-meta { margin-top: 6px; }
+.tache-pied { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 6px; font-size: 12px; color: var(--encre-3); }
+.tache-date { display: inline-flex; align-items: center; gap: 4px; }
+.tache-detail { flex-basis: 100%; color: var(--encre-3); }
+.avatar { display: inline-grid; place-content: center; border-radius: 50%; color: #fff; font-weight: 700; flex-shrink: 0; letter-spacing: -.3px; }
+.icone-btn { border: 0; background: transparent; color: #94a3b8; width: 28px; height: 28px; border-radius: 7px; cursor: pointer; display: grid; place-content: center; font-size: 16px; }
+.icone-btn:hover { background: #f1f5f9; color: var(--encre); }
+.icone-btn[aria-label^="Supprimer"]:hover, .icone-btn[aria-label^="Retirer"]:hover { background: #fde8e8; color: var(--critique); }
+.tache .tache-actions, .ptache .tache-actions { opacity: .35; transition: opacity .15s; align-items: center; }
+.tache:hover .tache-actions, .ptache:hover .tache-actions, .tache-actions:focus-within { opacity: 1; }
+.tache.retard, .ptache.retard { border-left: 1px solid #e5e7eb; }
+.tache.retard .tache-date, .ptache.retard .t-retard { color: var(--critique); font-weight: 700; }
+.tache.prio { border-left: 1px solid #e5e7eb; }
+.kol { background: #f6f7f9; border: 2px dashed transparent; border-radius: 14px; padding: 10px; gap: 8px; }
+.kol-tete { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--prune); padding: 2px 4px 6px; }
+.kol-tete i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.kol-tete .petit { margin-left: auto; background: #e5e7eb; border-radius: 999px; padding: 0 8px; }
+.kol .ajout-p { background: transparent; }
+@media (hover: none) { .tache .tache-actions, .ptache .tache-actions { opacity: 1; } }
+.resp { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; }
+.resp .resp-sel { border-color: transparent; background: transparent; padding: 1px 2px; }
+.resp .resp-sel:hover { border-color: var(--bord); }
+/* ---------- Suivi : diagramme de Gantt ---------- */
+.gantt-resume { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.g-kpi { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border: 1px solid #e5e7eb; border-top: 4px solid; border-radius: 12px; background: #fff; font-size: 13px; }
+.g-kpi b { color: var(--prune); line-height: 1.25; }
+.g-kpi-pied { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; }
+.barre-mini { display: block; height: 6px; border-radius: 3px; background: #eef0f4; overflow: hidden; margin-top: 2px; }
+.barre-mini i { display: block; height: 100%; background: #16a34a; }
+.g-porteur { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--encre-2); margin-top: 2px; }
+.g-bloc { font-size: 12px; color: #b91c1c; background: #fde8e8; border-radius: 6px; padding: 2px 6px; }
+.gantt { border: 1px solid #e5e7eb; border-radius: 12px; overflow-x: auto; }
+.g-tete, .g-ligne { display: grid; grid-template-columns: 290px minmax(560px, 1fr); }
+.g-tete { position: sticky; top: 0; background: #fafafb; border-bottom: 1px solid #e5e7eb; z-index: 2; }
+.g-lib { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 0; border-right: 1px solid #e5e7eb; background: transparent; font: inherit; text-align: left; cursor: pointer; color: inherit; min-width: 0; }
+.g-lib-tete { font-weight: 700; color: var(--encre-3); font-size: 12px; cursor: default; }
+.g-axe { font-size: 11px; color: var(--encre-3); }
+.g-mois, .g-sem { display: flex; }
+.g-mois span { font-weight: 700; color: var(--violet); padding: 4px 4px 0; white-space: nowrap; overflow: hidden; border-left: 1px solid #e5e7eb; }
+.g-sem span { padding: 2px 4px 4px; border-left: 1px solid #eef0f4; }
+.g-sem span.cette { color: #E4007C; font-weight: 700; }
+.g-ligne { border-bottom: 1px solid #f1f2f5; min-height: 46px; }
+.g-ligne:last-child { border-bottom: 0; }
+.g-etape { background: #fcfcfd; }
+.g-etape .g-lib:hover, .g-tache .g-lib:hover { background: #f5f3ff; }
+.g-chev { color: var(--encre-3); width: 10px; }
+.g-num { display: inline-grid; place-content: center; width: 22px; height: 22px; border-radius: 50%; color: #fff; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+.g-nom { display: flex; flex-direction: column; min-width: 0; font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
+.g-nom small { font-weight: 400; color: var(--encre-3); font-size: 11px; }
+.g-tache .g-lib { padding-left: 34px; }
+.g-tache .g-nom { font-weight: 400; white-space: nowrap; display: block; }
+.g-piste { position: relative; }
+.g-col { position: absolute; top: 0; bottom: 0; width: 1px; background: #f1f2f5; }
+.g-auj { position: absolute; top: 0; bottom: 0; width: 2px; background: #E4007C; z-index: 1; opacity: .8; }
+.g-barre { position: absolute; top: 50%; transform: translateY(-50%); height: 12px; border-radius: 6px; cursor: pointer; min-width: 6px; }
+.g-barre.etape { height: 22px; border: 1.5px solid; overflow: hidden; display: flex; align-items: center; cursor: default; }
+.g-barre.etape i { position: absolute; left: 0; top: 0; bottom: 0; opacity: .85; }
+.g-barre.etape span { position: relative; font-size: 11px; font-weight: 700; padding-left: 6px; color: #1f2937; white-space: nowrap; }
+.g-barre.retard { box-shadow: 0 0 0 2px #fecaca; }
+.g-jalon { position: absolute; top: 50%; transform: translate(-50%, -50%); color: #E4007C; font-size: 17px; cursor: pointer; z-index: 2; text-shadow: 0 0 2px #fff; }
+.g-jalon.ok { color: #16a34a; }
+.g-jalon.ko { color: #dc2626; }
+.g-sans { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); font-size: 11px; color: var(--encre-3); font-style: italic; }
+.g-legende { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; align-items: center; }
+.g-legende i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: -1px; }
+.g-legende i.trait { width: 2px; height: 12px; background: #E4007C; border-radius: 0; }
 </style>
 </head>
 <body>
@@ -606,6 +687,7 @@ const Icone = ({ nom, taille = 18 }) => {
     etoile: "M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2-6.2 3.2L7 14.2l-5-4.9 6.9-1z",
     bulle: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
     grille: "M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18",
+    poubelle: "M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6",
     dossier: "M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z",
     coche: "M20 6L9 17l-5-5",
     menu: "M3 6h18M3 12h18M3 18h18",
@@ -892,13 +974,17 @@ function lignesOrange(objs, nomFichier, horsFibre, titre, act) {
     const n = norm(parent || lib);
     codes.push({ code: lib, remarque: lib, famille: MARQUEURS_CONSEILLER.some((m) => n.includes(m) || norm(lib).includes(m)) ? "Conseiller" : /erreur client satisfait/.test(n) ? "Pas de reproche" : /technique|passerelle/.test(n) ? "Technique" : /pas interess|offre|prix/.test(n) ? "Offre et sollicitation" : /mecontent/.test(n) ? "Orange" : "Autre", qui: "", axe: "", module: "" });
   };
+  const aEnrichir = objs.filter((o) => o.__seul);
+  objs = objs.filter((o) => !o.__seul);
   const rows = objs.map((o) => {
     const m1 = libMarqueur(o.m1), m2 = libMarqueur(o.m2);
     ajouterCode(m1);
     if (m2) ajouterCode(m2, m1);
     const note = parseInt(o.note, 10);
-    return [dateOrange(o.date), "", act.lib, satOrange(o.ecoute), null, o.v || "", m1, m2, norm(o.lev) === "oui" ? "O" : norm(o.lev) === "non" ? "N" : "", note >= 1 && note <= 5 ? note : null, o.id || "", [o.dispo, o.ecoute, o.conseils, o.interet].map(dimOrange).join("")];
+    return [dateOrange(o.date), o.agent || "", act.lib, satOrange(o.ecoute), null, o.v || "", m1, m2, norm(o.lev) === "oui" ? "O" : norm(o.lev) === "non" ? "N" : "", note >= 1 && note <= 5 ? note : null, o.id || "", [o.dispo, o.ecoute, o.conseils, o.interet].map(dimOrange).join("")];
   });
+  const enrichir = aEnrichir.map((o) => ({ agent: o.agent || "", id: o.id || "", cle: cleVerbatim(o.v, o.note), m1: libMarqueur(o.m1), m2: libMarqueur(o.m2) })).filter((x) => x.agent && (x.id || x.cle));
+  const nomsTous = distincts([...rows.map((r) => r[1]), ...enrichir.map((x) => x.agent)].filter(Boolean));
   const insat = rows.filter((r) => r[9] !== null && r[9] <= 3).length;
   return {
     type: "retours",
@@ -907,49 +993,64 @@ function lignesOrange(objs, nomFichier, horsFibre, titre, act) {
     sous: act.lib,
     activiteOrange: act.lib,
     rows,
-    meta: { codes, source: "orange", sansConseiller: true },
-    noms: [],
+    meta: { codes, source: "orange", sansConseiller: !rows.some((r) => r[1]) },
+    enrichir,
+    noms: nomsTous,
     periode: periodeDe(rows.map((r) => r[0])),
-    resume: [`${rows.length} réponse${rows.length > 1 ? "s" : ""} ${act.titre}`, `${insat} insatisfait${insat > 1 ? "s" : ""} (note 1 à 3)`, `${rows.filter((r) => r[6]).length} déjà classés par Orange`, ...horsFibre ? [`${horsFibre} ligne${horsFibre > 1 ? "s" : ""} d'autres activités écartée${horsFibre > 1 ? "s" : ""}`] : []]
+    resume: [`${rows.length} réponse${rows.length > 1 ? "s" : ""} ${act.titre}`, `${insat} insatisfait${insat > 1 ? "s" : ""} (note 1 à 3)`, ...nomsTous.length ? [`${rows.filter((r) => r[1]).length + enrichir.length} réponses nommées par le contrôleur qualité (${nomsTous.length} agents)`] : [], `${rows.filter((r) => r[6]).length} déjà classés par Orange`, ...horsFibre ? [`${horsFibre} ligne${horsFibre > 1 ? "s" : ""} d'autres activités écartée${horsFibre > 1 ? "s" : ""}`] : []]
   };
 }
 const ACTS_ORANGE = [{ lib: "Fibre", titre: "Fibre", test: (n) => n === "fibre" }, { lib: "Mobile", titre: "Cross (Mobile)", test: (n) => n === "mobile" }];
-const lotsOrange = (lignes, h, c, nomFichier, titre) => {
-  const groupes = ACTS_ORANGE.map((a) => ({ a, parId: {} }));
-  let total = 0;
-  lignes.slice(h + 1).forEach((l) => {
+const cleVerbatim = (v, note) => {
+  const t = norm(v).replace(/[^a-z0-9]+/g, " ").trim().slice(0, 80);
+  return t.length >= 8 ? t + "|" + (parseInt(note, 10) || "") : "";
+};
+const nettoyerNom = (s) => String(s || "").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
+const lotsOrange = (sources, nomFichier, titre) => {
+  const groupes = ACTS_ORANGE.map((a) => ({ a, objs: [], parId: {}, parNum: {}, parV: {} }));
+  let total = 0, hors = 0;
+  sources.forEach(({ lignes, h, c, enrichit }) => lignes.slice(h + 1).forEach((l) => {
     const id = txt(l, c.id);
-    if (!id && !txt(l, c.v)) return;
+    const v = txt(l, c.v);
+    if (!id && !v) return;
     total++;
     const g = groupes.find((x) => x.a.test(norm(txt(l, c.act))));
-    if (!g) return;
-    const k = id || txt(l, c.date) + txt(l, c.v);
-    const o = g.parId[k] || (g.parId[k] = {});
+    if (!g) {
+      hors++;
+      return;
+    }
+    const num = c.num >= 0 ? txt(l, c.num).replace(/\D/g, "").replace(/^0+/, "") : "";
+    const kv = cleVerbatim(v, txt(l, c.note));
+    let o = id && g.parId[id] || num.length >= 6 && g.parNum[num] || kv && g.parV[kv] || (!id && !num ? g.parId["§" + txt(l, c.date) + v] : null);
+    if (!o) {
+      o = enrichit ? { __seul: true } : {};
+      g.objs.push(o);
+    }
     Object.entries(c).forEach(([x, i]) => {
-      const val = txt(l, i);
+      if (x === "num") return;
+      const val = x === "agent" ? nettoyerNom(txt(l, i)) : txt(l, i);
       if (val && !o[x]) o[x] = val;
     });
-  });
-  const lus = groupes.filter((g) => Object.keys(g.parId).length);
+    if (id) g.parId[id] = o;
+    if (num.length >= 6) g.parNum[num] = o;
+    if (kv) g.parV[kv] = o;
+    if (!id && !num) g.parId["§" + txt(l, c.date) + v] = o;
+  }));
+  const lus = groupes.filter((g) => g.objs.length);
   if (!lus.length) {
-    const vues = [...new Set(lignes.slice(h + 1).map((l) => txt(l, c.act)).filter(Boolean))];
+    const vues = [...new Set(sources.flatMap(({ lignes, h, c }) => lignes.slice(h + 1).map((l) => txt(l, c.act))).filter(Boolean))];
     throw new Error(`ce fichier ne contient que l'activité ${vues.join(", ") || "inconnue"}. Seules les réponses Fibre et Mobile (Cross) sont reprises dans l'outil.`);
   }
-  const hors = total - lignes.slice(h + 1).filter((l) => {
-    const id = txt(l, c.id);
-    return (id || txt(l, c.v)) && ACTS_ORANGE.some((a) => a.test(norm(txt(l, c.act))));
-  }).length;
-  return lus.map((g) => lignesOrange(Object.values(g.parId), nomFichier, hors, titre, g.a));
+  return lus.map((g) => lignesOrange(g.objs, nomFichier, hors, titre, g.a));
 };
 function lireSondageOrange(lignes, h, nomFichier) {
   const e = lignes[h];
   const c = { date: colonne(e, "Date (+00:00 GMT)", "Date"), id: colonne(e, "Capsule"), act: colonne(e, "Activité campagne"), note: colonne(e, "Q1_ETO"), v: colonne(e, "QO1"), dispo: colonne(e, "Q2_0_SMI"), ecoute: colonne(e, "Q2_2_SMI"), conseils: colonne(e, "Q2_3_SMI"), interet: colonne(e, "Q2_4_SMI"), m1: colonne(e, "Q1_ticket"), m2: colonne(e, "Q2_ticket"), lev: colonne(e, "Q5_ticket") };
-  return lotsOrange(lignes, h, c, nomFichier, "Satisfaction client Orange");
+  return lotsOrange([{ lignes, h, c }], nomFichier, "Satisfaction client Orange");
 }
-function lireQualifCombinee(lignes, h, nomFichier) {
-  const e = lignes[h];
-  const c = { date: colonne(e, "Date"), id: colonne(e, "Capsule"), act: colonne(e, "Activité"), note: colonne(e, "Note globale"), v: colonne(e, "Verbatim"), dispo: colonne(e, "Disponibilité"), ecoute: colonne(e, "Qualité écoute"), conseils: colonne(e, "Satisfaction conseils"), interet: colonne(e, "Intérêt appel"), m1: colonne(e, "Marqueur"), m2: colonne(e, "Sous marqueur"), lev: colonne(e, "Action CC") };
-  return lotsOrange(lignes, h, c, nomFichier, "Qualification combinée SAT + INSAT");
+const colonnesQualif = (e) => ({ date: colonne(e, "Date"), id: colonne(e, "Capsule"), act: colonne(e, "Activité"), note: colonne(e, "Note globale"), v: colonne(e, "Verbatim"), dispo: colonne(e, "Disponibilité"), ecoute: colonne(e, "Qualité écoute"), conseils: colonne(e, "Satisfaction conseils"), interet: colonne(e, "Intérêt appel"), m1: colonne(e, "Marqueur"), m2: colonne(e, "Sous marqueur"), lev: colonne(e, "Action CC"), agent: colonne(e, "Agent", "Conseiller"), num: colonne(e, "Numéro") });
+function lireQualifCombinee(sources, nomFichier) {
+  return lotsOrange(sources.map(({ lignes, h, enrichit }) => ({ lignes, h, enrichit, c: colonnesQualif(lignes[h]) })), nomFichier, "Qualification combinée SAT + INSAT");
 }
 const lireCommentaireProd = (t) => {
   const n = norm(t);
@@ -987,10 +1088,21 @@ async function analyserFichier(fichier) {
     const hP = ligneEntete(l, ["bon", "moyen", "mauvais"], 10);
     if (hP >= 0 && colonne(l[hP], "Agent", "Conseiller") >= 0) return lireAvisProd(l, hP, fichier.name);
   }
-  for (const n of wb.noms) {
-    const l = await wb.feuille(n);
-    const hC = ligneEntete(l, ["type", "capsule", "note globale"], 10);
-    if (hC >= 0) return lireQualifCombinee(l, hC, fichier.name);
+  {
+    const sources = [];
+    for (const n of wb.noms) {
+      const l = await wb.feuille(n);
+      const hC = ligneEntete(l, ["type", "capsule", "note globale"], 10);
+      if (hC >= 0) sources.push({ lignes: l, h: hC });
+    }
+    if (sources.length) {
+      for (const n of wb.noms) {
+        const l = await wb.feuille(n);
+        const hA = ligneEntete(l, ["agent", "note globale", "verbatim"], 10);
+        if (hA >= 0 && !sources.some((x) => x.lignes === l)) sources.push({ lignes: l, h: hA, enrichit: true });
+      }
+      return lireQualifCombinee(sources, fichier.name);
+    }
   }
   for (const n of wb.noms) {
     const l = await wb.feuille(n);
@@ -2511,11 +2623,15 @@ function Outil({ user, modeLocalInitial }) {
         else (parCle2[cleR(r)] = parCle2[cleR(r)] || []).push(i);
       });
       const ajout = [];
-      let deja = 0, completes = 0;
+      let deja = 0, completes = 0, nomsAjoutes = 0;
       a.rows.forEach((n) => {
         let i = n[10] && parCap[n[10]] !== void 0 ? parCap[n[10]] : void 0;
         if (i === void 0) {
           const l = parCle2[cleR(n)];
+          if (l && l.length) i = l.shift();
+        }
+        if (i === void 0 && n[1]) {
+          const l = parCle2[cleR([n[0], "", ...n.slice(2)])];
           if (l && l.length) i = l.shift();
         }
         if (i === void 0) {
@@ -2526,6 +2642,10 @@ function Outil({ user, modeLocalInitial }) {
         }
         deja++;
         const r = rows[i];
+        if (!r[1] && n[1]) {
+          r[1] = n[1];
+          nomsAjoutes++;
+        }
         if (!r[6] && n[6]) {
           r[6] = n[6];
           r[7] = n[7];
@@ -2535,8 +2655,37 @@ function Outil({ user, modeLocalInitial }) {
         for (let k = 9; k < n.length; k++) if ((r[k] === void 0 || r[k] === null || r[k] === "" || k === 11 && /^-+$/.test(r[k])) && n[k] !== void 0 && n[k] !== null && n[k] !== "") r[k] = n[k];
         if (n[10]) parCap[n[10]] = i;
       });
+      let nonTrouves = 0;
+      if ((a.enrichir || []).length) {
+        const cleV = (r) => {
+          const t = norm(r[5]).replace(/[^a-z0-9]+/g, " ").trim().slice(0, 80);
+          return t.length >= 8 ? t + "|" + (parseInt(r[9], 10) || "") : "";
+        };
+        const parV = {};
+        rows.forEach((r, i) => {
+          const k = cleV(r);
+          if (k) (parV[k] = parV[k] || []).push(i);
+        });
+        a.enrichir.forEach((x) => {
+          const i = x.id && parCap[x.id] !== void 0 ? parCap[x.id] : x.cle && parV[x.cle] ? parV[x.cle].find((j) => !rows[j][1]) ?? parV[x.cle][0] : void 0;
+          if (i === void 0) {
+            nonTrouves++;
+            return;
+          }
+          const r = rows[i];
+          if (!r[1]) {
+            r[1] = x.agent;
+            nomsAjoutes++;
+          }
+          if (!r[6] && x.m1) {
+            r[6] = x.m1;
+            r[7] = x.m2;
+            completes++;
+          }
+        });
+      }
       await ecrireLot("retours", projet, activite, { ...a.meta || {}, codes }, rows, { ...infos, ...periodeFus(rows) });
-      return bilanFus("réponse client", "réponses clients", ajout.length, deja, rows.length) + (completes ? ` ${pl(completes, "classement")} ${completes > 1 ? "repris" : "repris"} du fichier.` : "") + suffixe;
+      return bilanFus("réponse client", "réponses clients", ajout.length, deja, rows.length) + (completes ? ` ${pl(completes, "classement")} ${completes > 1 ? "repris" : "repris"} du fichier.` : "") + (nomsAjoutes ? ` Nom de l'agent ajouté sur ${pl(nomsAjoutes, "réponse")}.` : "") + (nonTrouves ? ` ${nonTrouves} réponse${nonTrouves > 1 ? "s" : ""} du contrôleur qualité non ${nonTrouves > 1 ? "retrouvées" : "retrouvée"} dans l'outil : importe d'abord le fichier satisfaction du mois concerné, puis réimporte ce fichier.` : "") + suffixe;
     }
     if (a.type === "grille") {
       const anc = grilles.find((g) => !g.archive && g.projet === projet && g.activite === activite);
@@ -5550,6 +5699,7 @@ const PRIORITES_TACHE = ["Haute", "Normale", "Basse"];
 const STATUTS_TACHE = ["À faire", "En cours", "En attente", "Terminé", "Annulé"];
 const DEMANDEURS = ["Moi", "Manager", "Client Roole", "Orange", "Direction qualité", "Production"];
 const TACHES_DEFAUT = { liste: [], auto: {} };
+const COUL_STATUT = { "À faire": "#94a3b8", "En cours": "#2563eb", "En attente": "#d97706", "Terminé": "#16a34a", "Annulé": "#64748b" };
 const JOURS_SEM = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi"];
 const TRANSV = "Transverse";
 const ajoutJours = (iso, n) => {
@@ -5677,30 +5827,46 @@ const fmtTemps = (min) => {
   const h = Math.floor(m / 60), r = m % 60;
   return h ? `${h} h${r ? " " + pad(r) : ""}` : `${r} min`;
 };
-function LigneTache({ x, actions, compacte, deplacable }) {
+const PALETTE_ETIQ = ["#7c3aed", "#2563eb", "#0891b2", "#16a34a", "#ca8a04", "#ea580c", "#db2777", "#4f46e5", "#0d9488", "#9333ea"];
+const COUL_CAT = { "Écoute": "#2563eb", Coaching: "#7c3aed", "Accompagnement terrain": "#0891b2", Formation: "#db2777", Analyse: "#ea580c", Conception: "#16a34a", "Réunion": "#ca8a04", Administratif: "#64748b", Autre: "#94a3b8", Jalon: "#E4007C" };
+const couleurDe = (s) => {
+  let h = 0;
+  for (const c of String(s || "")) h = h * 31 + c.charCodeAt(0) >>> 0;
+  return PALETTE_ETIQ[h % PALETTE_ETIQ.length];
+};
+const Puce = ({ texte, couleur, titre }) => /* @__PURE__ */ React.createElement("span", { className: "puce-etiq", title: titre, style: { background: couleur + "1a", color: couleur, borderColor: couleur + "44" } }, texte);
+const initiales = (s) => String(s || "?").split(/[\s(]+/).filter((w) => /^[A-Za-zÀ-ÿ]/.test(w)).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "?";
+const Avatar = ({ nom, taille = 22 }) => /* @__PURE__ */ React.createElement("span", { className: "avatar", title: nom, style: { background: couleurDe(nom), width: taille, height: taille, fontSize: taille * 0.42 } }, initiales(nom));
+function LigneTache({ x, actions, compacte, deplacable, carte }) {
   const auj = aujourdhui();
   const [menu, setMenu] = useState(false);
   const [date, setDate] = useState("");
   const j = jourDe(x);
-  return /* @__PURE__ */ React.createElement("div", { className: `tache ${x.fait || x.annulee ? "faite" : ""} ${enRetard(x) ? "retard" : ""} ${x.priorite === "Haute" && ouverte(x) ? "prio" : ""}`, draggable: deplacable && !x.auto && ouverte(x), onDragStart: (e) => {
+  const proj = libProjet(x);
+  const cat = x.auto ? x.source : x.categorie;
+  const coulCat = x.auto ? "#64748b" : COUL_CAT[cat] || "#94a3b8";
+  const supprimer = () => {
+    if (x.auto) {
+      if (confirm(`Retirer « ${x.titre} » de ma liste ?
+(Rappel automatique : rien n'est effacé dans son module.)`)) actions.masquer(x);
+    } else actions.supprimer(x);
+  };
+  return /* @__PURE__ */ React.createElement("div", { className: `tache ${carte ? "tcarte" : ""} ${x.fait || x.annulee ? "faite" : ""} ${enRetard(x) ? "retard" : ""} ${x.priorite === "Haute" && ouverte(x) ? "prio" : ""}`, draggable: deplacable && !x.auto && ouverte(x), onDragStart: (e) => {
     e.dataTransfer.setData("text/plain", x.id);
     e.dataTransfer.effectAllowed = "move";
-  } }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: x.fait, disabled: x.auto || x.annulee, "aria-label": x.fait ? "Remettre à faire" : "Marquer comme terminé", title: x.auto ? "Se coche toute seule quand c'est réalisé dans son module" : "", onChange: () => actions.basculer(x) }), /* @__PURE__ */ React.createElement("div", { className: "tache-corps" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "tache-titre", onClick: () => x.auto ? x.ouvrir() : actions.modifier(x) }, x.titre), /* @__PURE__ */ React.createElement("div", { className: "tache-meta" }, !compacte && j && /* @__PURE__ */ React.createElement("span", { className: enRetard(x) ? "t-retard" : "" }, j === auj ? "Aujourd'hui" : fmtDate(j), x.echeance && x.jourPrevu && x.echeance !== x.jourPrevu ? ` · échéance ${fmtDate(x.echeance)}` : "", enRetard(x) ? " · en retard" : ""), x.priorite === "Haute" && ouverte(x) && /* @__PURE__ */ React.createElement("span", { className: "etiq prio" }, "Priorité haute"), x.auto ? /* @__PURE__ */ React.createElement("span", { className: "etiq auto" }, x.source) : x.categorie && /* @__PURE__ */ React.createElement("span", { className: "etiq" }, x.categorie), ["En cours", "En attente", "Annulé"].includes(x.statut) && /* @__PURE__ */ React.createElement("span", { className: "etiq encours" }, x.statut), libProjet(x) && /* @__PURE__ */ React.createElement("span", null, libProjet(x)), !x.auto && x.demandeur && x.demandeur !== "Moi" && /* @__PURE__ */ React.createElement("span", null, "demandé par ", x.demandeur), x.fait && x.dateReelle && /* @__PURE__ */ React.createElement("span", null, "terminé le ", fmtDate(x.dateReelle)), (x.etapes || []).length > 0 && /* @__PURE__ */ React.createElement("span", null, x.etapes.length, " étape", x.etapes.length > 1 ? "s" : ""), x.auto && x.echeanceOrigine && x.echeanceOrigine !== x.echeance && /* @__PURE__ */ React.createElement("span", null, "reportée (prévue le ", fmtDate(x.echeanceOrigine), ")")), !compacte && (x.detail || x.resultat) && /* @__PURE__ */ React.createElement("div", { className: "petit" }, x.detail || x.resultat)), ouverte(x) && actions.peutEditer && /* @__PURE__ */ React.createElement("div", { className: "tache-actions" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn mini", onClick: () => actions.reporter(x, ajoutJours(auj, 1)), title: "Replanifier à demain" }, "Demain"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn mini", "aria-label": "Plus d'actions", onClick: () => setMenu(!menu) }, "…"), menu && /* @__PURE__ */ React.createElement("div", { className: "tache-menu", onMouseLeave: () => setMenu(false) }, /* @__PURE__ */ React.createElement("label", { className: "petit" }, "Replanifier au ", /* @__PURE__ */ React.createElement("input", { type: "date", className: "input", value: date, onChange: (e) => {
+  } }, carte && /* @__PURE__ */ React.createElement("div", { className: "bandes" }, /* @__PURE__ */ React.createElement("i", { style: { background: coulCat } }), proj && /* @__PURE__ */ React.createElement("i", { style: { background: couleurDe(x.projet) } }), x.priorite === "Haute" && ouverte(x) && /* @__PURE__ */ React.createElement("i", { style: { background: "#dc2626" } })), /* @__PURE__ */ React.createElement("div", { className: "tache-ligne" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", className: "rond", checked: x.fait, disabled: x.auto || x.annulee, "aria-label": x.fait ? "Remettre à faire" : "Marquer comme terminé", title: x.auto ? "Se coche toute seule quand c'est réalisé dans son module" : "", onChange: () => actions.basculer(x) }), /* @__PURE__ */ React.createElement("div", { className: "tache-corps" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "tache-titre", onClick: () => x.auto ? x.ouvrir() : actions.modifier(x) }, x.titre), /* @__PURE__ */ React.createElement("div", { className: "tache-meta" }, cat && /* @__PURE__ */ React.createElement(Puce, { texte: x.auto ? `⚡ ${cat}` : cat, couleur: coulCat, titre: x.auto ? "Rappelée automatiquement par l'outil" : "Catégorie" }), proj && /* @__PURE__ */ React.createElement(Puce, { texte: proj, couleur: couleurDe(x.projet) }), x.priorite === "Haute" && ouverte(x) && /* @__PURE__ */ React.createElement(Puce, { texte: "Priorité haute", couleur: "#dc2626" }), ["En cours", "En attente", "Annulé"].includes(x.statut) && !carte && /* @__PURE__ */ React.createElement(Puce, { texte: x.statut, couleur: "#d97706" })), /* @__PURE__ */ React.createElement("div", { className: "tache-pied" }, j && /* @__PURE__ */ React.createElement("span", { className: `tache-date ${enRetard(x) ? "t-retard" : ""}` }, /* @__PURE__ */ React.createElement(Icone, { nom: "calendrier", taille: 12 }), " ", j === auj ? "Aujourd'hui" : fmtDate(j).slice(0, 5), x.echeance && x.jourPrevu && x.echeance !== x.jourPrevu ? ` → ${fmtDate(x.echeance).slice(0, 5)}` : "", enRetard(x) ? " · en retard" : ""), x.fait && x.dateReelle && /* @__PURE__ */ React.createElement("span", null, "✓ ", fmtDate(x.dateReelle).slice(0, 5)), (x.etapes || []).length > 0 && /* @__PURE__ */ React.createElement("span", { title: "Étapes réalisées" }, "◔ ", x.etapes.length), x.auto && x.echeanceOrigine && x.echeanceOrigine !== x.echeance && /* @__PURE__ */ React.createElement("span", null, "reportée"), !compacte && !carte && (x.detail || x.resultat) && /* @__PURE__ */ React.createElement("span", { className: "tache-detail" }, x.detail || x.resultat), !x.auto && x.demandeur && x.demandeur !== "Moi" && /* @__PURE__ */ React.createElement(Avatar, { nom: x.demandeur, taille: 20 }))), actions.peutEditer && /* @__PURE__ */ React.createElement("div", { className: "tache-actions" }, ouverte(x) && !carte && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn mini", onClick: () => actions.reporter(x, ajoutJours(auj, 1)), title: "Replanifier à demain" }, "Demain"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "icone-btn", "aria-label": x.auto ? "Retirer de ma liste" : "Supprimer la tâche", title: x.auto ? "Retirer de ma liste" : "Supprimer", onClick: supprimer }, /* @__PURE__ */ React.createElement(Icone, { nom: "poubelle", taille: 15 })), ouverte(x) && /* @__PURE__ */ React.createElement("button", { type: "button", className: "icone-btn", "aria-label": "Plus d'actions", onClick: () => setMenu(!menu) }, "⋯"), menu && /* @__PURE__ */ React.createElement("div", { className: "tache-menu", onMouseLeave: () => setMenu(false) }, /* @__PURE__ */ React.createElement("label", { className: "petit" }, "Replanifier au ", /* @__PURE__ */ React.createElement("input", { type: "date", className: "input", value: date, onChange: (e) => {
     setDate(e.target.value);
     if (e.target.value) {
       actions.reporter(x, e.target.value);
       setMenu(false);
     }
-  } })), x.auto ? /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn mini", onClick: () => {
-    actions.masquer(x);
+  } })), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn mini", onClick: () => {
+    actions.reporter(x, ajoutJours(auj, 1));
     setMenu(false);
-  } }, "Masquer cette tâche") : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn mini", onClick: () => {
+  } }, "Demain"), !x.auto && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn mini", onClick: () => {
     actions.modifier(x);
     setMenu(false);
-  } }, "Modifier / noter une étape"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn mini danger", onClick: () => {
-    actions.supprimer(x);
-    setMenu(false);
-  } }, "Supprimer")))));
+  } }, "Modifier / noter une étape")))));
 }
 function FormTache({ ctx, tache, onFermer, onEnregistrer }) {
   const t0 = normaliserTache({ titre: "", echeance: "", jourPrevu: aujourdhui(), projet: "", activite: "", categorie: "", priorite: "Normale", statut: "À faire", demandeur: "Moi", dateReelle: "", tempsMin: "", resultat: "", lien: "", note: "", ...tache });
@@ -5900,6 +6066,7 @@ function VueTaches({ ctx }) {
   const [lundi, setLundi] = useState(lundiTache(aujourdhui()));
   const [f, setF] = useState({ perimetre: "", categorie: "", priorite: "", statut: "ouvertes", origine: "" });
   const [survol, setSurvol] = useState("");
+  const [ajoutCol, setAjoutCol] = useState({});
   const auj = aujourdhui();
   const ecrire = async (suiv) => {
     try {
@@ -5941,6 +6108,22 @@ function VueTaches({ ctx }) {
     setRapide("");
   };
   const visibles = mesTaches.filter((x) => !x.masquee);
+  const tableau = visibles.filter((x) => !x.annulee && (x.auto ? x.fait ? (x.dateReelle || x.echeance || "") >= ajoutJours(auj, -7) : !jourDe(x) || jourDe(x) <= ajoutJours(auj, 14) : x.statut !== "Terminé" || (x.dateReelle || "") >= ajoutJours(auj, -7)));
+  const changerStatutDrop = (st, e) => {
+    e.preventDefault();
+    setSurvol("");
+    const id = e.dataTransfer.getData("text/plain");
+    const t = (doc2.liste || []).find((y) => y.id === id);
+    if (!t || normaliserTache(t).statut === st) return;
+    majListe((l) => l.map((y) => y.id === id ? { ...normaliserTache(y), statut: st, dateReelle: st === "Terminé" ? y.dateReelle || auj : "", modifieLe: auj } : y));
+  };
+  const ajouterDansColonne = (st) => {
+    const t = (ajoutCol[st] || "").trim();
+    if (!t) return;
+    majListe((l) => [...l, { id: nouvelleId(), titre: t, jourPrevu: auj, echeance: "", demandeur: "Moi", projet: "", activite: "", categorie: "", priorite: "Normale", note: "", statut: st, dateReelle: "", etapes: [], creeLe: auj, modifieLe: auj }]);
+    setAjoutCol({ ...ajoutCol, [st]: "" });
+  };
+  const termineesManuelles = (doc2.liste || []).filter((t) => ["Terminé", "Annulé", "Fait"].includes(t.statut));
   const retard = trierTaches(visibles.filter(enRetard));
   const duJour = trierTaches(visibles.filter((x) => !x.annulee && jourDe(x) === auj && !enRetard(x)));
   const prioritaires = trierTaches(visibles.filter((x) => ouverte(x) && x.priorite === "Haute" && !enRetard(x) && jourDe(x) !== auj));
@@ -5959,13 +6142,24 @@ function VueTaches({ ctx }) {
   };
   const perimetres = [...new Set(mesTaches.map(libProjet).filter(Boolean))].sort();
   const filtrees = trierTaches(visibles.filter((x) => (!f.perimetre || libProjet(x) === f.perimetre) && (!f.categorie || x.categorie === f.categorie) && (!f.priorite || (x.priorite || "Normale") === f.priorite) && (f.origine === "" || f.origine === "auto" === x.auto) && (f.statut === "" || (f.statut === "ouvertes" ? ouverte(x) : x.statut === f.statut))));
-  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Onglets, { liste: [{ id: "jour", lib: "Aujourd'hui", n: retard.length + duJour.filter(ouverte).length }, { id: "semaine", lib: "Cette semaine" }, { id: "toutes", lib: "Toutes mes tâches" }, { id: "bilan", lib: "Bilan mensuel" }], actif: onglet, onChange: setOnglet }), barre, onglet === "jour" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "carte" }, /* @__PURE__ */ React.createElement("h2", null, "Aujourd'hui · ", (/* @__PURE__ */ new Date(auj + "T12:00:00")).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })), /* @__PURE__ */ React.createElement("p", { className: "sous" }, "Les priorités hautes en premier."), liste(duJour, true, "Aucune tâche prévue aujourd'hui.")), /* @__PURE__ */ React.createElement("div", { className: "carte" }, /* @__PURE__ */ React.createElement("h2", null, "En retard"), /* @__PURE__ */ React.createElement("p", { className: "sous" }, "Échéance ou jour prévu dépassé."), liste(retard, false, "Rien en retard.")), prioritaires.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "carte" }, /* @__PURE__ */ React.createElement("h2", null, "Priorités à venir"), liste(prioritaires, false, ""))), onglet === "semaine" && /* @__PURE__ */ React.createElement("div", { className: "carte" }, /* @__PURE__ */ React.createElement("div", { className: "actions", style: { alignItems: "center", marginBottom: 10 } }, /* @__PURE__ */ React.createElement("button", { className: "btn mini", onClick: () => setLundi(ajoutJours(lundi, -7)) }, "‹ Semaine précédente"), /* @__PURE__ */ React.createElement("b", { style: { margin: "0 8px" } }, "Semaine du ", fmtDate(lundi), " au ", fmtDate(ajoutJours(lundi, 4))), /* @__PURE__ */ React.createElement("button", { className: "btn mini", onClick: () => setLundi(ajoutJours(lundi, 7)) }, "Semaine suivante ›"), lundi !== lundiTache(auj) && /* @__PURE__ */ React.createElement("button", { className: "btn mini", onClick: () => setLundi(lundiTache(auj)) }, "Cette semaine"), /* @__PURE__ */ React.createElement("span", { className: "petit", style: { marginLeft: "auto" } }, "Glisse une tâche d'un jour à l'autre pour la replanifier.")), /* @__PURE__ */ React.createElement("div", { className: "semaine" }, jours.map((j, i) => {
+  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Onglets, { liste: [{ id: "jour", lib: "Aujourd'hui", n: retard.length + duJour.filter(ouverte).length }, { id: "tableau", lib: "Tableau" }, { id: "semaine", lib: "Cette semaine" }, { id: "toutes", lib: "Toutes mes tâches" }, { id: "bilan", lib: "Bilan mensuel" }], actif: onglet, onChange: setOnglet }), barre, onglet === "jour" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "carte" }, /* @__PURE__ */ React.createElement("h2", null, "Aujourd'hui · ", (/* @__PURE__ */ new Date(auj + "T12:00:00")).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })), /* @__PURE__ */ React.createElement("p", { className: "sous" }, "Les priorités hautes en premier."), liste(duJour, true, "Aucune tâche prévue aujourd'hui.")), /* @__PURE__ */ React.createElement("div", { className: "carte" }, /* @__PURE__ */ React.createElement("h2", null, "En retard"), /* @__PURE__ */ React.createElement("p", { className: "sous" }, "Échéance ou jour prévu dépassé."), liste(retard, false, "Rien en retard.")), prioritaires.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "carte" }, /* @__PURE__ */ React.createElement("h2", null, "Priorités à venir"), liste(prioritaires, false, ""))), onglet === "semaine" && /* @__PURE__ */ React.createElement("div", { className: "carte" }, /* @__PURE__ */ React.createElement("div", { className: "actions", style: { alignItems: "center", marginBottom: 10 } }, /* @__PURE__ */ React.createElement("button", { className: "btn mini", onClick: () => setLundi(ajoutJours(lundi, -7)) }, "‹ Semaine précédente"), /* @__PURE__ */ React.createElement("b", { style: { margin: "0 8px" } }, "Semaine du ", fmtDate(lundi), " au ", fmtDate(ajoutJours(lundi, 4))), /* @__PURE__ */ React.createElement("button", { className: "btn mini", onClick: () => setLundi(ajoutJours(lundi, 7)) }, "Semaine suivante ›"), lundi !== lundiTache(auj) && /* @__PURE__ */ React.createElement("button", { className: "btn mini", onClick: () => setLundi(lundiTache(auj)) }, "Cette semaine"), /* @__PURE__ */ React.createElement("span", { className: "petit", style: { marginLeft: "auto" } }, "Glisse une tâche d'un jour à l'autre pour la replanifier.")), /* @__PURE__ */ React.createElement("div", { className: "semaine" }, jours.map((j, i) => {
     const L = trierTaches(visibles.filter((x) => !x.annulee && (jourDe(x) === j || i === 4 && jourDe(x) > j && jourDe(x) <= ajoutJours(j, 2))));
     return /* @__PURE__ */ React.createElement("div", { key: j, className: `jour-col ${j === auj ? "auj" : ""} ${survol === j ? "survol" : ""}`, onDragOver: (e) => {
       e.preventDefault();
       setSurvol(j);
     }, onDragLeave: () => setSurvol(""), onDrop: (e) => deposer(j, e) }, /* @__PURE__ */ React.createElement("div", { className: "jour-tete" }, JOURS_SEM[i], " ", /* @__PURE__ */ React.createElement("span", { className: "petit" }, fmtDate(j).slice(0, 5))), L.length ? L.map((x) => /* @__PURE__ */ React.createElement(LigneTache, { key: x.id || x.cle, x, actions, compacte: true, deplacable: true })) : /* @__PURE__ */ React.createElement("div", { className: "petit", style: { padding: 6 } }, "—"));
-  }))), onglet === "toutes" && /* @__PURE__ */ React.createElement("div", { className: "carte" }, /* @__PURE__ */ React.createElement("div", { className: "filtres-taches" }, /* @__PURE__ */ React.createElement("select", { className: "input", value: f.perimetre, onChange: (e) => setF({ ...f, perimetre: e.target.value }), "aria-label": "Projet / activité" }, /* @__PURE__ */ React.createElement("option", { value: "" }, "Tous les projets"), perimetres.map((p) => /* @__PURE__ */ React.createElement("option", { key: p }, p))), /* @__PURE__ */ React.createElement("select", { className: "input", value: f.categorie, onChange: (e) => setF({ ...f, categorie: e.target.value }), "aria-label": "Catégorie" }, /* @__PURE__ */ React.createElement("option", { value: "" }, "Toutes les catégories"), CATEGORIES_TACHE.map((d) => /* @__PURE__ */ React.createElement("option", { key: d }, d))), /* @__PURE__ */ React.createElement("select", { className: "input", value: f.priorite, onChange: (e) => setF({ ...f, priorite: e.target.value }), "aria-label": "Priorité" }, /* @__PURE__ */ React.createElement("option", { value: "" }, "Toutes les priorités"), PRIORITES_TACHE.map((d) => /* @__PURE__ */ React.createElement("option", { key: d }, d))), /* @__PURE__ */ React.createElement("select", { className: "input", value: f.statut, onChange: (e) => setF({ ...f, statut: e.target.value }), "aria-label": "Statut" }, /* @__PURE__ */ React.createElement("option", { value: "ouvertes" }, "À faire, en cours, en attente"), STATUTS_TACHE.map((d) => /* @__PURE__ */ React.createElement("option", { key: d }, d)), /* @__PURE__ */ React.createElement("option", { value: "" }, "Tous les statuts")), /* @__PURE__ */ React.createElement("select", { className: "input", value: f.origine, onChange: (e) => setF({ ...f, origine: e.target.value }), "aria-label": "Origine" }, /* @__PURE__ */ React.createElement("option", { value: "" }, "Toutes les origines"), /* @__PURE__ */ React.createElement("option", { value: "auto" }, "Rappelées par l'outil"), /* @__PURE__ */ React.createElement("option", { value: "saisie" }, "Saisies"))), /* @__PURE__ */ React.createElement("p", { className: "sous" }, pl(filtrees.length, "tâche")), liste(filtrees, false, "Aucune tâche avec ces filtres."), masquees.length > 0 && /* @__PURE__ */ React.createElement("details", { style: { marginTop: 12 } }, /* @__PURE__ */ React.createElement("summary", { className: "petit" }, masquees.length, " ", masquees.length > 1 ? "tâches automatiques masquées" : "tâche automatique masquée"), masquees.map((x) => /* @__PURE__ */ React.createElement("div", { key: x.cle, className: "petit", style: { padding: "4px 0" } }, x.titre, " ", /* @__PURE__ */ React.createElement("button", { className: "btn mini", onClick: () => prefAuto(x.cle, { masquee: false }) }, "Réafficher"))))), onglet === "bilan" && /* @__PURE__ */ React.createElement(BilanMensuel, { ctx, doc: doc2 }), edition && /* @__PURE__ */ React.createElement(FormTache, { ctx, tache: edition, onFermer: () => setEdition(null), onEnregistrer: enregistrer }));
+  }))), onglet === "toutes" && /* @__PURE__ */ React.createElement("div", { className: "carte" }, /* @__PURE__ */ React.createElement("div", { className: "filtres-taches" }, /* @__PURE__ */ React.createElement("select", { className: "input", value: f.perimetre, onChange: (e) => setF({ ...f, perimetre: e.target.value }), "aria-label": "Projet / activité" }, /* @__PURE__ */ React.createElement("option", { value: "" }, "Tous les projets"), perimetres.map((p) => /* @__PURE__ */ React.createElement("option", { key: p }, p))), /* @__PURE__ */ React.createElement("select", { className: "input", value: f.categorie, onChange: (e) => setF({ ...f, categorie: e.target.value }), "aria-label": "Catégorie" }, /* @__PURE__ */ React.createElement("option", { value: "" }, "Toutes les catégories"), CATEGORIES_TACHE.map((d) => /* @__PURE__ */ React.createElement("option", { key: d }, d))), /* @__PURE__ */ React.createElement("select", { className: "input", value: f.priorite, onChange: (e) => setF({ ...f, priorite: e.target.value }), "aria-label": "Priorité" }, /* @__PURE__ */ React.createElement("option", { value: "" }, "Toutes les priorités"), PRIORITES_TACHE.map((d) => /* @__PURE__ */ React.createElement("option", { key: d }, d))), /* @__PURE__ */ React.createElement("select", { className: "input", value: f.statut, onChange: (e) => setF({ ...f, statut: e.target.value }), "aria-label": "Statut" }, /* @__PURE__ */ React.createElement("option", { value: "ouvertes" }, "À faire, en cours, en attente"), STATUTS_TACHE.map((d) => /* @__PURE__ */ React.createElement("option", { key: d }, d)), /* @__PURE__ */ React.createElement("option", { value: "" }, "Tous les statuts")), /* @__PURE__ */ React.createElement("select", { className: "input", value: f.origine, onChange: (e) => setF({ ...f, origine: e.target.value }), "aria-label": "Origine" }, /* @__PURE__ */ React.createElement("option", { value: "" }, "Toutes les origines"), /* @__PURE__ */ React.createElement("option", { value: "auto" }, "Rappelées par l'outil"), /* @__PURE__ */ React.createElement("option", { value: "saisie" }, "Saisies"))), /* @__PURE__ */ React.createElement("div", { className: "actions", style: { alignItems: "center" } }, /* @__PURE__ */ React.createElement("p", { className: "sous", style: { margin: 0 } }, pl(filtrees.length, "tâche")), peutEditer && termineesManuelles.length > 0 && /* @__PURE__ */ React.createElement("button", { className: "btn mini danger", style: { marginLeft: "auto" }, onClick: () => {
+    if (confirm(`Supprimer définitivement ${termineesManuelles.length > 1 ? `les ${termineesManuelles.length} tâches saisies terminées ou annulées` : "la tâche saisie terminée ou annulée"} ?
+Attention : elles ne compteront plus dans le bilan mensuel.`)) majListe((l) => l.filter((t) => !["Terminé", "Annulé", "Fait"].includes(t.statut)));
+  } }, "Supprimer les tâches terminées (", termineesManuelles.length, ")")), liste(filtrees, false, "Aucune tâche avec ces filtres."), masquees.length > 0 && /* @__PURE__ */ React.createElement("details", { style: { marginTop: 12 } }, /* @__PURE__ */ React.createElement("summary", { className: "petit" }, masquees.length, " ", masquees.length > 1 ? "tâches automatiques masquées" : "tâche automatique masquée"), masquees.map((x) => /* @__PURE__ */ React.createElement("div", { key: x.cle, className: "petit", style: { padding: "4px 0" } }, x.titre, " ", /* @__PURE__ */ React.createElement("button", { className: "btn mini", onClick: () => prefAuto(x.cle, { masquee: false }) }, "Réafficher"))))), onglet === "tableau" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "sous" }, "Glisse une carte d'une colonne à l'autre pour changer son statut. Les rappels automatiques (⚡) se terminent dans leur module ; seuls ceux des 14 prochains jours sont affichés."), /* @__PURE__ */ React.createElement("div", { className: "kanban" }, STATUTS_TACHE.filter((st) => st !== "Annulé").map((st) => {
+    const L = trierTaches(tableau.filter((x) => (x.statut || "À faire") === st));
+    return /* @__PURE__ */ React.createElement("div", { key: st, className: `kol ${survol === st ? "survol" : ""}`, onDragOver: (e) => {
+      e.preventDefault();
+      setSurvol(st);
+    }, onDragLeave: () => setSurvol(""), onDrop: (e) => changerStatutDrop(st, e) }, /* @__PURE__ */ React.createElement("div", { className: "kol-tete" }, /* @__PURE__ */ React.createElement("i", { style: { background: COUL_STATUT[st] } }), st, " ", /* @__PURE__ */ React.createElement("span", { className: "petit" }, L.length)), L.map((x) => /* @__PURE__ */ React.createElement(LigneTache, { key: x.id || x.cle, x, actions, carte: true, deplacable: !x.auto })), peutEditer && st !== "Terminé" && /* @__PURE__ */ React.createElement("input", { className: "input ajout-p", placeholder: "+ Ajouter une tâche (Entrée)", value: ajoutCol[st] || "", onChange: (e) => setAjoutCol({ ...ajoutCol, [st]: e.target.value }), onKeyDown: (e) => {
+      if (e.key === "Enter") ajouterDansColonne(st);
+    } }));
+  }))), onglet === "bilan" && /* @__PURE__ */ React.createElement(BilanMensuel, { ctx, doc: doc2 }), edition && /* @__PURE__ */ React.createElement(FormTache, { ctx, tache: edition, onFermer: () => setEdition(null), onEnregistrer: enregistrer }));
 }
 function EncartMaJournee({ ctx }) {
   const L = ctx.mesTaches.filter((x) => !x.masquee && ouverte(x));
@@ -6254,7 +6448,7 @@ function DetailTacheProjet({ p, tache, responsables, onFermer, onEnregistrer, on
         m("responsable", n);
       }
     } else m("responsable", x.target.value);
-  } }, [.../* @__PURE__ */ new Set([...responsables, ...ajouts, e.responsable || "Moi"])].map((r) => /* @__PURE__ */ React.createElement("option", { key: r, value: r }, r)), /* @__PURE__ */ React.createElement("option", { value: "__autre" }, "+ Ajouter une personne…"))), /* @__PURE__ */ React.createElement(Champ, { libelle: "Échéance" }, /* @__PURE__ */ React.createElement("input", { className: "input", type: "date", value: e.echeance || "", onChange: (x) => m("echeance", x.target.value) })), /* @__PURE__ */ React.createElement(Champ, { libelle: "Priorité" }, /* @__PURE__ */ React.createElement(Choix, { valeur: e.priorite || "Normale", onChange: (v) => m("priorite", v), options: PRIORITES_TACHE })), /* @__PURE__ */ React.createElement(Champ, { libelle: "Statut" }, /* @__PURE__ */ React.createElement(Choix, { valeur: e.statut, onChange: (v) => m("statut", v), options: STATUTS_TACHE_PROJET })), e.statut === "Terminé" && /* @__PURE__ */ React.createElement(Champ, { libelle: "Terminé le" }, /* @__PURE__ */ React.createElement("input", { className: "input", type: "date", value: e.dateReelle || "", onChange: (x) => m("dateReelle", x.target.value) })), /* @__PURE__ */ React.createElement("label", { className: "champ", style: { flexDirection: "row", alignItems: "center", gap: 8 } }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: !!e.jalon, onChange: (x) => m("jalon", x.target.checked) }), " ", /* @__PURE__ */ React.createElement("span", null, "Jalon (étape clé à valider)")), /* @__PURE__ */ React.createElement(Champ, { libelle: "Description", classe: "pleine" }, /* @__PURE__ */ React.createElement("textarea", { className: "input", rows: 3, value: e.description || "", onChange: (x) => m("description", x.target.value) })), /* @__PURE__ */ React.createElement(Champ, { libelle: "Résultat / livrable" }, /* @__PURE__ */ React.createElement("input", { className: "input", placeholder: "Grille validée, écart mesuré à 7 %…", value: e.resultat || "", onChange: (x) => m("resultat", x.target.value) })), /* @__PURE__ */ React.createElement(Champ, { libelle: "Lien" }, /* @__PURE__ */ React.createElement("input", { className: "input", type: "url", placeholder: "https://…", value: e.lien || "", onChange: (x) => m("lien", x.target.value) }))), /* @__PURE__ */ React.createElement("div", { className: "sec" }, "Sous-tâches ", e.sousTaches.length ? `· ${e.sousTaches.filter((s) => s.fait).length}/${e.sousTaches.length}` : ""), /* @__PURE__ */ React.createElement("div", { className: "sous-taches" }, e.sousTaches.map((s, i) => /* @__PURE__ */ React.createElement("label", { key: s.id || i, className: s.fait ? "faite" : "" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: s.fait, onChange: () => m("sousTaches", e.sousTaches.map((y, j) => j === i ? { ...y, fait: !y.fait } : y)) }), " ", /* @__PURE__ */ React.createElement("span", null, s.texte), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn mini", "aria-label": "Retirer la sous-tâche", onClick: () => m("sousTaches", e.sousTaches.filter((_, j) => j !== i)) }, "×")))), /* @__PURE__ */ React.createElement("div", { className: "actions" }, /* @__PURE__ */ React.createElement("input", { className: "input", style: { flex: 1 }, placeholder: "Ajouter une sous-tâche puis Entrée", value: st, onChange: (x) => setSt(x.target.value), onKeyDown: (x) => {
+  } }, [.../* @__PURE__ */ new Set([...responsables, ...ajouts, e.responsable || "Moi"])].map((r) => /* @__PURE__ */ React.createElement("option", { key: r, value: r }, r)), /* @__PURE__ */ React.createElement("option", { value: "__autre" }, "+ Ajouter une personne…"))), /* @__PURE__ */ React.createElement(Champ, { libelle: "Début (pour le Gantt)" }, /* @__PURE__ */ React.createElement("input", { className: "input", type: "date", value: e.debut || "", onChange: (x) => m("debut", x.target.value) })), /* @__PURE__ */ React.createElement(Champ, { libelle: "Échéance" }, /* @__PURE__ */ React.createElement("input", { className: "input", type: "date", value: e.echeance || "", onChange: (x) => m("echeance", x.target.value) })), /* @__PURE__ */ React.createElement(Champ, { libelle: "Priorité" }, /* @__PURE__ */ React.createElement(Choix, { valeur: e.priorite || "Normale", onChange: (v) => m("priorite", v), options: PRIORITES_TACHE })), /* @__PURE__ */ React.createElement(Champ, { libelle: "Statut" }, /* @__PURE__ */ React.createElement(Choix, { valeur: e.statut, onChange: (v) => m("statut", v), options: STATUTS_TACHE_PROJET })), e.statut === "Terminé" && /* @__PURE__ */ React.createElement(Champ, { libelle: "Terminé le" }, /* @__PURE__ */ React.createElement("input", { className: "input", type: "date", value: e.dateReelle || "", onChange: (x) => m("dateReelle", x.target.value) })), /* @__PURE__ */ React.createElement("label", { className: "champ", style: { flexDirection: "row", alignItems: "center", gap: 8 } }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: !!e.jalon, onChange: (x) => m("jalon", x.target.checked) }), " ", /* @__PURE__ */ React.createElement("span", null, "Jalon (étape clé à valider)")), /* @__PURE__ */ React.createElement(Champ, { libelle: "Description", classe: "pleine" }, /* @__PURE__ */ React.createElement("textarea", { className: "input", rows: 3, value: e.description || "", onChange: (x) => m("description", x.target.value) })), /* @__PURE__ */ React.createElement(Champ, { libelle: "Résultat / livrable" }, /* @__PURE__ */ React.createElement("input", { className: "input", placeholder: "Grille validée, écart mesuré à 7 %…", value: e.resultat || "", onChange: (x) => m("resultat", x.target.value) })), /* @__PURE__ */ React.createElement(Champ, { libelle: "Lien" }, /* @__PURE__ */ React.createElement("input", { className: "input", type: "url", placeholder: "https://…", value: e.lien || "", onChange: (x) => m("lien", x.target.value) }))), /* @__PURE__ */ React.createElement("div", { className: "sec" }, "Sous-tâches ", e.sousTaches.length ? `· ${e.sousTaches.filter((s) => s.fait).length}/${e.sousTaches.length}` : ""), /* @__PURE__ */ React.createElement("div", { className: "sous-taches" }, e.sousTaches.map((s, i) => /* @__PURE__ */ React.createElement("label", { key: s.id || i, className: s.fait ? "faite" : "" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: s.fait, onChange: () => m("sousTaches", e.sousTaches.map((y, j) => j === i ? { ...y, fait: !y.fait } : y)) }), " ", /* @__PURE__ */ React.createElement("span", null, s.texte), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn mini", "aria-label": "Retirer la sous-tâche", onClick: () => m("sousTaches", e.sousTaches.filter((_, j) => j !== i)) }, "×")))), /* @__PURE__ */ React.createElement("div", { className: "actions" }, /* @__PURE__ */ React.createElement("input", { className: "input", style: { flex: 1 }, placeholder: "Ajouter une sous-tâche puis Entrée", value: st, onChange: (x) => setSt(x.target.value), onKeyDown: (x) => {
     if (x.key === "Enter") {
       x.preventDefault();
       ajouterST();
@@ -6268,13 +6462,15 @@ function DetailTacheProjet({ p, tache, responsables, onFermer, onEnregistrer, on
     if (confirm(`Supprimer la tâche « ${tache.titre} » ?`)) onSupprimer(tache.id);
   } }, "Supprimer")));
 }
-function LigneTacheProjet({ t, p, onOuvrir, onStatut, onResp, equipe, peutEditer, carte }) {
+function LigneTacheProjet({ t, p, onOuvrir, onStatut, onResp, onSupprimer, equipe, peutEditer, carte }) {
   const st = t.sousTaches || [];
   const sec = carte ? (p.sections.find((s) => s.id === t.sectionId) || {}).nom : "";
   return /* @__PURE__ */ React.createElement("div", { className: `ptache ${carte ? "carte-k" : ""} ${t.statut === "Terminé" ? "faite" : ""} ${enRetardP(t) ? "retard" : ""}`, draggable: carte && peutEditer, onDragStart: (e) => {
     e.dataTransfer.setData("text/plain", t.id);
     e.dataTransfer.effectAllowed = "move";
-  } }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: t.statut === "Terminé", disabled: !peutEditer, "aria-label": t.statut === "Terminé" ? "Remettre à faire" : "Marquer comme terminé", onChange: () => onStatut(t, t.statut === "Terminé" ? "À faire" : "Terminé") }), /* @__PURE__ */ React.createElement("div", { className: "tache-corps" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "tache-titre", onClick: () => onOuvrir(t) }, t.jalon && /* @__PURE__ */ React.createElement("span", { className: "jalon", title: "Jalon" }, "◆ "), t.titre), /* @__PURE__ */ React.createElement("div", { className: "tache-meta" }, sec && /* @__PURE__ */ React.createElement("span", null, sec), t.echeance && /* @__PURE__ */ React.createElement("span", { className: enRetardP(t) ? "t-retard" : "" }, fmtDate(t.echeance), enRetardP(t) ? " · en retard" : ""), t.statut === "Terminé" && t.dateReelle && /* @__PURE__ */ React.createElement("span", null, "terminé le ", fmtDate(t.dateReelle)), ["En cours", "En attente"].includes(t.statut) && !carte && /* @__PURE__ */ React.createElement("span", { className: "etiq encours" }, t.statut), t.priorite === "Haute" && tacheOuverteP(t) && /* @__PURE__ */ React.createElement("span", { className: "etiq prio" }, "Priorité haute"), peutEditer && onResp ? /* @__PURE__ */ React.createElement("select", { className: "resp-sel", "aria-label": "Responsable", title: "Responsable de la tâche", value: t.responsable || "Moi", onChange: (e) => onResp(t, e.target.value) }, [.../* @__PURE__ */ new Set([...equipe || [], t.responsable || "Moi"])].map((r) => /* @__PURE__ */ React.createElement("option", { key: r, value: r }, "👤 ", r)), /* @__PURE__ */ React.createElement("option", { value: "__autre" }, "+ Ajouter une personne…")) : /* @__PURE__ */ React.createElement("span", { className: "etiq" }, "👤 ", t.responsable || "Moi"), st.length > 0 && /* @__PURE__ */ React.createElement("span", null, "☑ ", st.filter((s) => s.fait).length, "/", st.length), (t.commentaires || []).length > 0 && /* @__PURE__ */ React.createElement("span", null, "💬 ", t.commentaires.length))));
+  } }, carte && /* @__PURE__ */ React.createElement("div", { className: "bandes" }, /* @__PURE__ */ React.createElement("i", { style: { background: couleurDe(sec || "x") } }), t.jalon && /* @__PURE__ */ React.createElement("i", { style: { background: "#E4007C" } }), t.priorite === "Haute" && tacheOuverteP(t) && /* @__PURE__ */ React.createElement("i", { style: { background: "#dc2626" } })), /* @__PURE__ */ React.createElement("div", { className: "tache-ligne" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", className: "rond", checked: t.statut === "Terminé", disabled: !peutEditer, "aria-label": t.statut === "Terminé" ? "Remettre à faire" : "Marquer comme terminé", onChange: () => onStatut(t, t.statut === "Terminé" ? "À faire" : "Terminé") }), /* @__PURE__ */ React.createElement("div", { className: "tache-corps" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "tache-titre", onClick: () => onOuvrir(t) }, t.jalon && /* @__PURE__ */ React.createElement("span", { className: "jalon", title: "Jalon" }, "◆ "), t.titre), /* @__PURE__ */ React.createElement("div", { className: "tache-meta" }, sec && /* @__PURE__ */ React.createElement(Puce, { texte: sec, couleur: couleurDe(sec) }), t.echeance && /* @__PURE__ */ React.createElement("span", { className: `tache-date ${enRetardP(t) ? "t-retard" : ""}` }, /* @__PURE__ */ React.createElement(Icone, { nom: "calendrier", taille: 12 }), " ", fmtDate(t.echeance), enRetardP(t) ? " · en retard" : ""), t.statut === "Terminé" && t.dateReelle && /* @__PURE__ */ React.createElement("span", null, "terminé le ", fmtDate(t.dateReelle)), ["En cours", "En attente"].includes(t.statut) && !carte && /* @__PURE__ */ React.createElement("span", { className: "etiq encours" }, t.statut), t.priorite === "Haute" && tacheOuverteP(t) && /* @__PURE__ */ React.createElement("span", { className: "etiq prio" }, "Priorité haute"), /* @__PURE__ */ React.createElement("span", { className: "resp" }, /* @__PURE__ */ React.createElement(Avatar, { nom: t.responsable || "Moi", taille: 20 }), peutEditer && onResp ? /* @__PURE__ */ React.createElement("select", { className: "resp-sel", "aria-label": "Responsable", title: "Responsable de la tâche", value: t.responsable || "Moi", onChange: (e) => onResp(t, e.target.value) }, [.../* @__PURE__ */ new Set([...equipe || [], t.responsable || "Moi"])].map((r) => /* @__PURE__ */ React.createElement("option", { key: r, value: r }, r)), /* @__PURE__ */ React.createElement("option", { value: "__autre" }, "+ Ajouter une personne…")) : /* @__PURE__ */ React.createElement("span", null, t.responsable || "Moi")), st.length > 0 && /* @__PURE__ */ React.createElement("span", null, "☑ ", st.filter((s) => s.fait).length, "/", st.length), (t.commentaires || []).length > 0 && /* @__PURE__ */ React.createElement("span", null, "💬 ", t.commentaires.length))), peutEditer && onSupprimer && /* @__PURE__ */ React.createElement("div", { className: "tache-actions" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "icone-btn", "aria-label": "Supprimer la tâche", title: "Supprimer", onClick: () => {
+    if (confirm(`Supprimer la tâche « ${t.titre} » ?`)) onSupprimer(t.id);
+  } }, /* @__PURE__ */ React.createElement(Icone, { nom: "poubelle", taille: 15 })))));
 }
 function IndicateursProjet({ p, maj, peutEditer }) {
   const [mes, setMes] = useState({});
@@ -6308,9 +6504,247 @@ function IndicateursProjet({ p, maj, peutEditer }) {
     } }, "Supprimer")), M.length >= 2 && i.unite === "%" && /* @__PURE__ */ React.createElement(Courbe, { categories: M.map((x) => fmtDate(x.date).slice(0, 5)), series: [{ nom: i.nom, valeurs: M.map((x) => x.valeur / 100) }], hauteur: 170 }), M.length > 0 && /* @__PURE__ */ React.createElement("table", { className: "tab" }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", null, "Date"), /* @__PURE__ */ React.createElement("th", null, "Valeur"), /* @__PURE__ */ React.createElement("th", null, "Écart à la cible"), /* @__PURE__ */ React.createElement("th", null, "Note"), peutEditer && /* @__PURE__ */ React.createElement("th", null))), /* @__PURE__ */ React.createElement("tbody", null, M.map((x, k) => /* @__PURE__ */ React.createElement("tr", { key: k }, /* @__PURE__ */ React.createElement("td", null, fmtDate(x.date)), /* @__PURE__ */ React.createElement("td", null, /* @__PURE__ */ React.createElement("b", null, nbFr(x.valeur), " ", i.unite)), /* @__PURE__ */ React.createElement("td", null, i.cible === "" ? "—" : `${x.valeur - i.cible > 0 ? "+" : ""}${nbFr(x.valeur - i.cible)} ${i.unite}`), /* @__PURE__ */ React.createElement("td", null, x.note), peutEditer && /* @__PURE__ */ React.createElement("td", null, /* @__PURE__ */ React.createElement("button", { className: "btn mini", "aria-label": "Retirer la mesure", onClick: () => maj((y) => ({ ...y, indicateurs: y.indicateurs.map((z) => z.id === i.id ? { ...z, mesures: z.mesures.filter((_, j) => j !== k) } : z) })) }, "×")))))), peutEditer && /* @__PURE__ */ React.createElement("div", { className: "actions", style: { marginTop: 8 } }, /* @__PURE__ */ React.createElement("input", { className: "input", type: "date", style: { width: 150 }, value: (mes[i.id] || {}).date || aujourdhui(), onChange: (e) => setMes({ ...mes, [i.id]: { ...mes[i.id] || {}, date: e.target.value } }), "aria-label": "Date de la mesure" }), /* @__PURE__ */ React.createElement("input", { className: "input", style: { width: 110 }, placeholder: `valeur (${i.unite})`, value: (mes[i.id] || {}).valeur || "", onChange: (e) => setMes({ ...mes, [i.id]: { ...mes[i.id] || {}, valeur: e.target.value } }), "aria-label": "Valeur" }), /* @__PURE__ */ React.createElement("input", { className: "input", style: { flex: 1, minWidth: 180 }, placeholder: "Note : échantillon de 40 appels, tour 1…", value: (mes[i.id] || {}).note || "", onChange: (e) => setMes({ ...mes, [i.id]: { ...mes[i.id] || {}, note: e.target.value } }), "aria-label": "Note" }), /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => ajouterMesure(i) }, "Ajouter la mesure")));
   }), peutEditer && /* @__PURE__ */ React.createElement("div", { className: "carte" }, /* @__PURE__ */ React.createElement("h2", null, "Nouvel indicateur"), /* @__PURE__ */ React.createElement("div", { className: "actions" }, /* @__PURE__ */ React.createElement("input", { className: "input", style: { flex: 1, minWidth: 200 }, placeholder: "Nom (ex. taux d'accord sur le critère découverte)", value: nouv.nom, onChange: (e) => setNouv({ ...nouv, nom: e.target.value }) }), /* @__PURE__ */ React.createElement("input", { className: "input", style: { width: 80 }, placeholder: "unité", value: nouv.unite, onChange: (e) => setNouv({ ...nouv, unite: e.target.value }), "aria-label": "Unité" }), /* @__PURE__ */ React.createElement("select", { className: "input", style: { width: "auto" }, value: nouv.sens, onChange: (e) => setNouv({ ...nouv, sens: e.target.value }), "aria-label": "Sens" }, /* @__PURE__ */ React.createElement("option", { value: "haut" }, "cible minimum (≥)"), /* @__PURE__ */ React.createElement("option", { value: "bas" }, "cible maximum (≤)")), /* @__PURE__ */ React.createElement("input", { className: "input", style: { width: 90 }, type: "number", placeholder: "cible", value: nouv.cible, onChange: (e) => setNouv({ ...nouv, cible: e.target.value }), "aria-label": "Cible" }), /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: ajouterInd }, "Ajouter"))));
 }
+const joursEntre = (a, b) => Math.round((/* @__PURE__ */ new Date(b + "T12:00:00") - /* @__PURE__ */ new Date(a + "T12:00:00")) / 864e5);
+const debutTache = (t, p) => t.debut || (t.echeance ? ajoutJours(t.echeance, -5) < (p.debut || t.echeance) ? p.debut || t.echeance : ajoutJours(t.echeance, -5) : "");
+function etatEtape(L) {
+  const auj = aujourdhui();
+  const n = L.length;
+  const fait = L.filter((t) => t.statut === "Terminé").length;
+  const statut = !n ? "Vide" : fait === n ? "Terminé" : L.some((t) => t.statut === "En attente") && !L.some((t) => t.statut === "En cours") ? "En attente" : fait || L.some((t) => t.statut === "En cours") ? "En cours" : "À faire";
+  const retard = L.filter(enRetardP).length;
+  const proche = L.filter((t) => tacheOuverteP(t) && t.echeance && t.echeance >= auj && t.echeance <= ajoutJours(auj, 7)).length;
+  const haute = L.some((t) => tacheOuverteP(t) && t.priorite === "Haute");
+  const urgence = statut === "Terminé" ? { lib: "Terminé", niv: 0 } : retard ? { lib: "En retard", niv: 3 } : proche || haute ? { lib: "Urgent", niv: 2 } : { lib: "Dans les temps", niv: 1 };
+  return { n, fait, taux: n ? fait / n : 0, statut, retard, proche, urgence };
+}
+const COUL_URG = ["#16a34a", "#64748b", "#d97706", "#dc2626"];
+const porteurEtape = (s, L) => {
+  if (s.porteur) return s.porteur;
+  const c = {};
+  L.forEach((t) => {
+    const r = t.responsable || "Moi";
+    c[r] = (c[r] || 0) + 1;
+  });
+  return Object.entries(c).sort((a, b) => b[1] - a[1])[0]?.[0] || "Moi";
+};
+function etapesGantt(p) {
+  return p.sections.map((s) => {
+    const L = p.taches.filter((t) => t.sectionId === s.id);
+    const ds = L.map((t) => debutTache(t, p)).filter(Boolean);
+    const fs = L.map((t) => t.echeance).filter(Boolean);
+    const e = { s, L, debut: ds.length ? ds.sort()[0] : "", fin: fs.length ? fs.sort().pop() : "", porteur: porteurEtape(s, L), blocage: s.blocage || "", ...etatEtape(L) };
+    if (e.blocage && e.statut !== "Terminé") {
+      e.urgence = { lib: "Bloqué", niv: 3 };
+    }
+    e.prochaine = L.filter((t) => tacheOuverteP(t) && t.echeance).sort((a, b) => a.echeance.localeCompare(b.echeance))[0] || null;
+    return e;
+  });
+}
+function dessinerGantt(p, etapes) {
+  const auj = aujourdhui();
+  const dates = [p.debut, p.fin, auj, ...etapes.flatMap((e) => [e.debut, e.fin])].filter(Boolean).sort();
+  const d0 = lundiTache(dates[0]);
+  const d1 = ajoutJours(lundiTache(dates[dates.length - 1]), 7);
+  const total = Math.max(7, joursEntre(d0, d1));
+  const W = 1100, G = 330, D = 20, H0 = 64, RH = 46, H = H0 + etapes.length * RH + 40;
+  const k = 2;
+  const c = document.createElement("canvas");
+  c.width = W * k;
+  c.height = H * k;
+  const x = c.getContext("2d");
+  x.scale(k, k);
+  const X = (d) => G + Math.max(0, Math.min(1, joursEntre(d0, d) / total)) * (W - G - D);
+  x.fillStyle = "#fff";
+  x.fillRect(0, 0, W, H);
+  x.font = "700 15px Arial";
+  x.fillStyle = "#2A0F3D";
+  x.fillText(`${p.nom} · suivi au ${fmtDate(auj)}`, 16, 24);
+  const NM = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+  for (let d = d0; d < d1; d = ajoutJours(d, 7)) {
+    x.strokeStyle = "#eef0f4";
+    x.beginPath();
+    x.moveTo(X(d), H0 - 8);
+    x.lineTo(X(d), H - 34);
+    x.stroke();
+    x.fillStyle = "#94a3b8";
+    x.font = "11px Arial";
+    x.fillText(d.slice(8), X(d) + 3, H0 - 12);
+    if (d.slice(8) <= "07") {
+      x.fillStyle = "#4A1A6B";
+      x.font = "700 11px Arial";
+      x.fillText(`${NM[+d.slice(5, 7) - 1]} ${d.slice(2, 4)}`, X(d) + 3, H0 - 28);
+    }
+  }
+  etapes.forEach((e, i) => {
+    const y = H0 + i * RH;
+    if (i % 2 === 0) {
+      x.fillStyle = "#f8f9fb";
+      x.fillRect(0, y, W, RH);
+    }
+    x.fillStyle = COUL_URG[e.urgence.niv];
+    x.beginPath();
+    x.arc(26, y + RH / 2, 11, 0, 7);
+    x.fill();
+    x.fillStyle = "#fff";
+    x.font = "700 12px Arial";
+    x.textAlign = "center";
+    x.fillText(String(i + 1), 26, y + RH / 2 + 4);
+    x.textAlign = "left";
+    x.fillStyle = "#1f2937";
+    x.font = "700 13px Arial";
+    x.fillText(e.s.nom.length > 34 ? e.s.nom.slice(0, 33) + "…" : e.s.nom, 44, y + 19);
+    x.fillStyle = "#64748b";
+    x.font = "11px Arial";
+    x.fillText(`${e.porteur} · ${e.urgence.lib}`, 44, y + 35);
+    if (e.debut) {
+      const a = X(e.debut), b = Math.max(X(e.fin) + 4, a + 6);
+      const col = COUL_STATUT[e.statut] || "#94a3b8";
+      x.fillStyle = col + "40";
+      x.fillRect(a, y + 12, b - a, 22);
+      x.fillStyle = col === "#94a3b8" ? "#2563eb" : col;
+      x.fillRect(a, y + 12, (b - a) * e.taux, 22);
+      x.strokeStyle = e.urgence.niv === 3 ? "#dc2626" : col;
+      x.lineWidth = 1.5;
+      x.strokeRect(a, y + 12, b - a, 22);
+      x.lineWidth = 1;
+      x.fillStyle = "#1f2937";
+      x.font = "700 11px Arial";
+      x.fillText(`${Math.round(e.taux * 100)} %`, b + 6, y + 27);
+    }
+    e.L.filter((t) => t.jalon && t.echeance).forEach((t) => {
+      const m = X(t.echeance);
+      x.fillStyle = t.statut === "Terminé" ? "#16a34a" : enRetardP(t) ? "#dc2626" : "#E4007C";
+      x.beginPath();
+      x.moveTo(m, y + 8);
+      x.lineTo(m + 6, y + 14);
+      x.lineTo(m, y + 20);
+      x.lineTo(m - 6, y + 14);
+      x.fill();
+    });
+  });
+  if (auj >= d0 && auj <= d1) {
+    x.strokeStyle = "#E4007C";
+    x.lineWidth = 2;
+    x.beginPath();
+    x.moveTo(X(auj), H0 - 6);
+    x.lineTo(X(auj), H - 34);
+    x.stroke();
+    x.fillStyle = "#E4007C";
+    x.font = "700 11px Arial";
+    x.fillText("aujourd'hui", X(auj) + 4, H - 22);
+  }
+  let lx = 16;
+  x.font = "11px Arial";
+  [["À faire", COUL_STATUT["À faire"]], ["En cours", COUL_STATUT["En cours"]], ["En attente", COUL_STATUT["En attente"]], ["Terminé", COUL_STATUT["Terminé"]], ["En retard / bloqué", "#dc2626"], ["jalon", "#E4007C"]].forEach(([l, col]) => {
+    x.fillStyle = col;
+    x.fillRect(lx, H - 16, 10, 10);
+    x.fillStyle = "#475569";
+    x.fillText(l, lx + 14, H - 7);
+    lx += x.measureText(l).width + 34;
+  });
+  return c;
+}
+const echapHtml = (t) => String(t || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+function htmlMailSuivi(p, etapes, image) {
+  const a = avancementProjet(p);
+  const td = 'style="padding:6px 8px;border:1px solid #e5e7eb;font-size:13px"';
+  const lignes = etapes.map((e, i) => `<tr><td ${td}><b>${i + 1}. ${echapHtml(e.s.nom)}</b></td><td ${td}>${echapHtml(e.porteur)}</td><td ${td}>${e.statut}</td><td ${td}>${Math.round(e.taux * 100)} %</td><td ${td}><b style="color:${COUL_URG[e.urgence.niv]}">${e.urgence.lib}</b></td><td ${td}>${e.blocage ? "⚠ " + echapHtml(e.blocage) : e.prochaine ? `${echapHtml(e.prochaine.titre)} · ${fmtDate(e.prochaine.echeance)}` : e.statut === "Terminé" ? "Étape terminée" : "—"}</td></tr>`).join("");
+  const bloq = etapes.filter((e) => e.blocage && e.statut !== "Terminé");
+  const retard = p.taches.filter(enRetardP);
+  return `<div style="font-family:Arial,sans-serif;color:#1f2937"><p>Bonjour,</p><p>Voici le point de suivi du projet <b>${echapHtml(p.nom)}</b> au ${fmtDate(aujourdhui())}.</p>
+<p><b>Météo : ${p.meteo || "Dans les temps"}</b> · avancement ${Math.round(a.taux * 100)} % (${a.fait}/${a.n} tâches) · jalons ${a.jalonsFaits}/${a.jalons.length}${a.retard ? ` · <b style="color:#dc2626">${a.retard} tâche(s) en retard</b>` : ""}</p>
+${image ? `<p><img src="${image}" alt="Diagramme de Gantt du projet" width="720" style="max-width:100%;border:1px solid #e5e7eb"></p>` : ""}
+<table style="border-collapse:collapse"><tr style="background:#4A1A6B;color:#fff"><th ${td}>Étape</th><th ${td}>Porteur</th><th ${td}>Statut</th><th ${td}>Avancement</th><th ${td}>Niveau</th><th ${td}>Point bloquant / prochaine échéance</th></tr>${lignes}</table>
+${bloq.length ? `<p><b>Points bloquants</b></p><ul>${bloq.map((e) => `<li>${echapHtml(e.s.nom)} (${echapHtml(e.porteur)}) : ${echapHtml(e.blocage)}</li>`).join("")}</ul>` : ""}
+${retard.length ? `<p><b>En retard</b></p><ul>${retard.map((t) => `<li>${echapHtml(t.titre)} · prévu le ${fmtDate(t.echeance)} · ${echapHtml(t.responsable || "Moi")}</li>`).join("")}</ul>` : ""}
+<p>Bonne journée,</p></div>`;
+}
+function texteMailSuivi(p, etapes) {
+  const l = [`Objet : Suivi du projet ${p.nom} · ${fmtDate(aujourdhui())}`, "", "Bonjour,", "", `Voici le point de suivi du projet « ${p.nom} ».`, ""];
+  etapes.forEach((e, i) => l.push(`${i + 1}. ${e.s.nom} · ${e.porteur} · ${e.statut} ${Math.round(e.taux * 100)} % · ${e.urgence.lib}${e.blocage ? ` · bloquant : ${e.blocage}` : e.prochaine ? ` · prochaine échéance : ${e.prochaine.titre} (${fmtDate(e.prochaine.echeance)})` : ""}`));
+  l.push("", "Bonne journée,");
+  return l.join("\n");
+}
+function GanttProjet({ p, onOuvrir, maj, peutEditer, equipe }) {
+  const [ouvertes, setOuvertes] = useState({});
+  const auj = aujourdhui();
+  const [editEtape, setEditEtape] = useState(null);
+  const etapes = etapesGantt(p);
+  const dates = [p.debut, p.fin, auj, ...etapes.flatMap((e) => [e.debut, e.fin])].filter(Boolean).sort();
+  if (!etapes.some((e) => e.debut)) return /* @__PURE__ */ React.createElement(Vide, null, "Ajoute des échéances aux tâches pour voir le diagramme de Gantt.");
+  const d0 = lundiTache(dates[0]);
+  const d1 = ajoutJours(lundiTache(dates[dates.length - 1]), 7);
+  const total = Math.max(7, joursEntre(d0, d1));
+  const pos = (d) => Math.max(0, Math.min(100, joursEntre(d0, d) / total * 100));
+  const larg = (a2, b) => Math.max(0.8, (joursEntre(a2, b) + 1) / total * 100);
+  const semaines = [];
+  for (let d = d0; d < d1; d = ajoutJours(d, 7)) semaines.push(d);
+  const mois = [];
+  semaines.forEach((d) => {
+    const m = d.slice(0, 7);
+    if (!mois.length || mois[mois.length - 1].m !== m) mois.push({ m, d, n: 1 });
+    else mois[mois.length - 1].n++;
+  });
+  const NOMS_MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+  const coulStatut = (st) => COUL_STATUT[st] || "#94a3b8";
+  const ligneAuj = auj >= d0 && auj <= d1 && /* @__PURE__ */ React.createElement("i", { className: "g-auj", style: { left: `${pos(auj)}%` }, title: `Aujourd'hui ${fmtDate(auj)}` });
+  const a = avancementProjet(p);
+  const imageGantt = () => dessinerGantt(p, etapes).toDataURL("image/png");
+  const telecharger2 = () => {
+    const l = document.createElement("a");
+    l.href = imageGantt();
+    l.download = `Gantt_${p.nom.replace(/[^A-Za-z0-9À-ÿ]+/g, "_")}_${auj}.png`;
+    document.body.appendChild(l);
+    l.click();
+    l.remove();
+  };
+  const copierMail = async () => {
+    const img = imageGantt();
+    const html = htmlMailSuivi(p, etapes, img);
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([texteMailSuivi(p, etapes)], { type: "text/plain" }) })]);
+      avertir("Mail de suivi copié (avec le Gantt) : colle-le dans Outlook. Si l'image n'apparaît pas, utilise « Image du Gantt » et joins-la.");
+    } catch (er) {
+      try {
+        await navigator.clipboard.writeText(texteMailSuivi(p, etapes));
+        avertir("Texte du mail copié. Télécharge l'image du Gantt pour la joindre.");
+      } catch (e2) {
+        avertir("Copie impossible dans ce navigateur.");
+      }
+    }
+  };
+  const enregistrerEtape = () => {
+    maj((x) => ({ ...x, sections: x.sections.map((s) => s.id === editEtape.id ? { ...s, porteur: editEtape.porteur, blocage: editEtape.blocage.trim() } : s) }));
+    setEditEtape(null);
+  };
+  return /* @__PURE__ */ React.createElement("div", { className: "carte gantt-carte" }, /* @__PURE__ */ React.createElement("div", { className: "actions", style: { marginBottom: 12, alignItems: "center" } }, /* @__PURE__ */ React.createElement("h2", { style: { margin: 0 } }, "Suivi du projet"), /* @__PURE__ */ React.createElement("div", { className: "actions", style: { marginLeft: "auto" } }, /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: copierMail }, "Copier le mail de suivi"), /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: telecharger2 }, "Image du Gantt"))), editEtape && /* @__PURE__ */ React.createElement(Modal, { titre: `Étape « ${editEtape.nom} »`, onFermer: () => setEditEtape(null) }, /* @__PURE__ */ React.createElement(Champ, { libelle: "Porteur de l'étape" }, /* @__PURE__ */ React.createElement("select", { className: "input", value: editEtape.porteur, onChange: (x) => setEditEtape({ ...editEtape, porteur: x.target.value }) }, [.../* @__PURE__ */ new Set([...equipe || [], editEtape.porteur])].map((r) => /* @__PURE__ */ React.createElement("option", { key: r }, r)))), /* @__PURE__ */ React.createElement(Champ, { libelle: "Point bloquant (vide = pas de blocage)" }, /* @__PURE__ */ React.createElement("textarea", { className: "input", rows: 2, placeholder: "Ex. en attente des accès aux enregistrements côté IT", value: editEtape.blocage, onChange: (x) => setEditEtape({ ...editEtape, blocage: x.target.value }) })), /* @__PURE__ */ React.createElement("div", { className: "actions", style: { marginTop: 12 } }, /* @__PURE__ */ React.createElement("button", { className: "btn primaire", onClick: enregistrerEtape }, "Enregistrer"), /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => setEditEtape(null) }, "Annuler"))), /* @__PURE__ */ React.createElement("div", { className: "gantt-resume" }, etapes.map((e, i) => /* @__PURE__ */ React.createElement("div", { key: e.s.id, className: "g-kpi", style: { borderTopColor: COUL_URG[e.urgence.niv] } }, /* @__PURE__ */ React.createElement("span", { className: "petit" }, "Étape ", i + 1), /* @__PURE__ */ React.createElement("b", null, e.s.nom), /* @__PURE__ */ React.createElement("span", { className: "g-kpi-pied" }, /* @__PURE__ */ React.createElement("span", { style: { color: coulStatut(e.statut) } }, "● ", e.statut), /* @__PURE__ */ React.createElement("span", { style: { color: COUL_URG[e.urgence.niv], fontWeight: 700 } }, e.urgence.lib)), /* @__PURE__ */ React.createElement("span", { className: "barre-mini" }, /* @__PURE__ */ React.createElement("i", { style: { width: `${Math.round(e.taux * 100)}%` } })), /* @__PURE__ */ React.createElement("span", { className: "petit" }, Math.round(e.taux * 100), " % · ", e.fait, "/", e.n), /* @__PURE__ */ React.createElement("span", { className: "g-porteur" }, /* @__PURE__ */ React.createElement(Avatar, { nom: e.porteur, taille: 18 }), " ", e.porteur), e.blocage && e.statut !== "Terminé" && /* @__PURE__ */ React.createElement("span", { className: "g-bloc", title: e.blocage }, "⚠ ", e.blocage), peutEditer && /* @__PURE__ */ React.createElement("button", { type: "button", className: "lien-btn petit", onClick: () => setEditEtape({ id: e.s.id, porteur: e.porteur, blocage: e.blocage, nom: e.s.nom }) }, "porteur / blocage")))), /* @__PURE__ */ React.createElement("div", { className: "gantt" }, /* @__PURE__ */ React.createElement("div", { className: "g-tete" }, /* @__PURE__ */ React.createElement("div", { className: "g-lib g-lib-tete" }, "Étapes et tâches"), /* @__PURE__ */ React.createElement("div", { className: "g-axe" }, /* @__PURE__ */ React.createElement("div", { className: "g-mois" }, mois.map((m) => /* @__PURE__ */ React.createElement("span", { key: m.m, style: { width: `${m.n * 7 / total * 100}%` } }, NOMS_MOIS[+m.m.slice(5) - 1], " ", m.m.slice(2, 4)))), /* @__PURE__ */ React.createElement("div", { className: "g-sem" }, semaines.map((d) => /* @__PURE__ */ React.createElement("span", { key: d, style: { width: `${7 / total * 100}%` }, className: d === lundiTache(auj) ? "cette" : "" }, d.slice(8)))))), etapes.map((e, i) => {
+    const ouv = !!ouvertes[e.s.id];
+    return /* @__PURE__ */ React.createElement(React.Fragment, { key: e.s.id }, /* @__PURE__ */ React.createElement("div", { className: "g-ligne g-etape" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "g-lib", onClick: () => setOuvertes({ ...ouvertes, [e.s.id]: !ouv }), "aria-expanded": ouv }, /* @__PURE__ */ React.createElement("span", { className: "g-chev" }, ouv ? "▾" : "▸"), /* @__PURE__ */ React.createElement("span", { className: "g-num", style: { background: COUL_URG[e.urgence.niv] } }, i + 1), /* @__PURE__ */ React.createElement("span", { className: "g-nom" }, e.s.nom, e.blocage && e.statut !== "Terminé" ? " ⚠" : "", /* @__PURE__ */ React.createElement("small", null, e.porteur, " · ", e.statut, " · ", Math.round(e.taux * 100), " %", e.retard ? ` · ${e.retard} en retard` : e.proche ? ` · ${e.proche} cette semaine` : ""))), /* @__PURE__ */ React.createElement("div", { className: "g-piste" }, semaines.map((d) => /* @__PURE__ */ React.createElement("i", { key: d, className: "g-col", style: { left: `${pos(d)}%` } })), ligneAuj, e.debut && /* @__PURE__ */ React.createElement(
+      "div",
+      {
+        className: "g-barre etape",
+        title: `${e.s.nom} : ${fmtDate(e.debut)} → ${fmtDate(e.fin)} · ${e.statut} · ${e.urgence.lib}`,
+        style: { left: `${pos(e.debut)}%`, width: `${larg(e.debut, e.fin)}%`, background: coulStatut(e.statut) + "33", borderColor: e.urgence.niv === 3 ? "#dc2626" : coulStatut(e.statut) }
+      },
+      /* @__PURE__ */ React.createElement("i", { style: { width: `${Math.round(e.taux * 100)}%`, background: coulStatut(e.statut === "À faire" ? "En cours" : e.statut) } }),
+      /* @__PURE__ */ React.createElement("span", null, Math.round(e.taux * 100), " %")
+    ), e.L.filter((t) => t.jalon && t.echeance).map((t) => /* @__PURE__ */ React.createElement("span", { key: t.id, className: `g-jalon ${t.statut === "Terminé" ? "ok" : enRetardP(t) ? "ko" : ""}`, style: { left: `${pos(t.echeance)}%` }, title: `Jalon : ${t.titre} · ${fmtDate(t.echeance)} · ${t.statut}`, onClick: () => onOuvrir(t) }, "◆")))), ouv && [...e.L].sort((x, y) => String(x.echeance || "9").localeCompare(String(y.echeance || "9"))).map((t) => {
+      const db2 = debutTache(t, p);
+      return /* @__PURE__ */ React.createElement("div", { key: t.id, className: "g-ligne g-tache" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "g-lib", onClick: () => onOuvrir(t), title: t.titre }, /* @__PURE__ */ React.createElement(Avatar, { nom: t.responsable || "Moi", taille: 18 }), /* @__PURE__ */ React.createElement("span", { className: "g-nom" }, t.jalon ? "◆ " : "", t.titre)), /* @__PURE__ */ React.createElement("div", { className: "g-piste" }, semaines.map((d) => /* @__PURE__ */ React.createElement("i", { key: d, className: "g-col", style: { left: `${pos(d)}%` } })), ligneAuj, t.echeance ? t.jalon ? /* @__PURE__ */ React.createElement("span", { className: `g-jalon ${t.statut === "Terminé" ? "ok" : enRetardP(t) ? "ko" : ""}`, style: { left: `${pos(t.echeance)}%` }, onClick: () => onOuvrir(t), title: `${t.titre} · ${fmtDate(t.echeance)}` }, "◆") : /* @__PURE__ */ React.createElement(
+        "div",
+        {
+          className: `g-barre ${enRetardP(t) ? "retard" : ""}`,
+          onClick: () => onOuvrir(t),
+          title: `${t.titre} · ${fmtDate(db2)} → ${fmtDate(t.echeance)} · ${t.statut}${t.responsable ? " · " + t.responsable : ""}`,
+          style: { left: `${pos(db2)}%`, width: `${larg(db2, t.echeance)}%`, background: enRetardP(t) ? "#dc2626" : coulStatut(t.statut) }
+        }
+      ) : /* @__PURE__ */ React.createElement("span", { className: "g-sans" }, "sans échéance")));
+    }));
+  })), /* @__PURE__ */ React.createElement("div", { className: "g-legende petit" }, ["À faire", "En cours", "En attente", "Terminé"].map((st) => /* @__PURE__ */ React.createElement("span", { key: st }, /* @__PURE__ */ React.createElement("i", { style: { background: coulStatut(st) } }), " ", st)), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("i", { style: { background: "#dc2626" } }), " En retard"), /* @__PURE__ */ React.createElement("span", null, "◆ Jalon"), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("i", { className: "trait" }), " Aujourd'hui"), /* @__PURE__ */ React.createElement("span", { style: { marginLeft: "auto" } }, "Urgence de l'étape : ", /* @__PURE__ */ React.createElement("b", { style: { color: COUL_URG[3] } }, "En retard"), " · ", /* @__PURE__ */ React.createElement("b", { style: { color: COUL_URG[3] } }, "Bloqué"), " · ", /* @__PURE__ */ React.createElement("b", { style: { color: COUL_URG[2] } }, "Urgent"), " (échéance sous 7 jours ou priorité haute) · ", /* @__PURE__ */ React.createElement("b", { style: { color: COUL_URG[1] } }, "Dans les temps"))), /* @__PURE__ */ React.createElement("p", { className: "petit", style: { marginTop: 6 } }, "Clique sur une étape pour déplier ses tâches, sur une barre pour ouvrir la tâche. Une tâche sans date de début est dessinée sur les 5 jours avant son échéance : tu peux fixer son début dans la tâche. Avancement global : ", Math.round(a.taux * 100), " %."));
+}
 function PageProjet({ ctx, p, majProjet, supprimerProjet, retour, tacheInitiale }) {
   const { peutEditer } = ctx;
-  const [onglet, setOnglet] = useState("liste");
+  const [onglet, setOnglet] = useState("suivi");
   const [edition, setEdition] = useState(null);
   const [modifP, setModifP] = useState(false);
   const [rapide, setRapide] = useState({});
@@ -6430,7 +6864,7 @@ function PageProjet({ ctx, p, majProjet, supprimerProjet, retour, tacheInitiale 
       maj((x) => ({ ...x, equipe: [.../* @__PURE__ */ new Set([...x.equipe || ["Moi"], n])], taches: x.taches.map((y) => y.id === t.id ? { ...y, responsable: n } : y) }));
     } else majTache(t.id, { responsable: v });
   };
-  const props = { p, onOuvrir: setEdition, onStatut: changerStatut, onResp: changerResp, equipe: responsables, peutEditer };
+  const props = { p, onOuvrir: setEdition, onStatut: changerStatut, onResp: changerResp, onSupprimer: (id) => maj((x) => ({ ...x, taches: x.taches.filter((t) => t.id !== id) })), equipe: responsables, peutEditer };
   const auj = aujourdhui();
   const lun = lundiTache(auj);
   const semaines = {};
@@ -6439,7 +6873,7 @@ function PageProjet({ ctx, p, majProjet, supprimerProjet, retour, tacheInitiale 
     (semaines[k] = semaines[k] || []).push(t);
   });
   const libSem = (k) => k === "00" ? "En retard" : k === "zz" ? "Sans échéance" : k === lun ? "Cette semaine" : k === ajoutJours(lun, 7) ? "Semaine prochaine" : `Semaine du ${fmtDate(k)}`;
-  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "actions", style: { marginBottom: 10 } }, /* @__PURE__ */ React.createElement("button", { className: "btn mini", onClick: retour }, "‹ Mes projets")), /* @__PURE__ */ React.createElement("div", { className: "carte projet-tete" }, /* @__PURE__ */ React.createElement("div", { className: "actions", style: { alignItems: "baseline" } }, /* @__PURE__ */ React.createElement("h2", { style: { margin: 0, fontSize: 20 } }, p.nom), /* @__PURE__ */ React.createElement(Badge, { s: p.statut === "Actif" ? "En cours" : p.statut === "Terminé" ? "Réalisé" : p.statut }), /* @__PURE__ */ React.createElement("span", { className: `meteo m${METEO_PROJET.indexOf(p.meteo || "Dans les temps")}` }, p.meteo || "Dans les temps"), peutEditer && /* @__PURE__ */ React.createElement("div", { style: { marginLeft: "auto" }, className: "actions" }, /* @__PURE__ */ React.createElement("button", { className: "btn mini", onClick: () => setModifP(true) }, "Modifier le projet"), /* @__PURE__ */ React.createElement("button", { className: "btn mini", onClick: copier }, "Copier le point d'avancement"), /* @__PURE__ */ React.createElement("button", { className: "btn mini", onClick: exporter }, "Excel"))), /* @__PURE__ */ React.createElement("p", { className: "sous" }, perimetreProjet(p), p.commanditaire ? ` · pour ${p.commanditaire}` : "", " · du ", fmtDate(p.debut), p.fin ? ` au ${fmtDate(p.fin)}` : ""), p.objectif && /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0" } }, /* @__PURE__ */ React.createElement("b", null, "Objectif :"), " ", p.objectif), /* @__PURE__ */ React.createElement("p", { className: "petit", style: { margin: "4px 0" } }, /* @__PURE__ */ React.createElement("b", null, "Équipe :"), " ", responsables.map((r, k) => /* @__PURE__ */ React.createElement(React.Fragment, { key: r }, k > 0 && " · ", peutEditer && r !== "Moi" ? /* @__PURE__ */ React.createElement("button", { type: "button", className: "lien-btn membre", title: "Renommer (ex. remplacer le rôle par le nom)", onClick: () => renommerMembre(r) }, r) : r)), peutEditer && /* @__PURE__ */ React.createElement(React.Fragment, null, " · ", /* @__PURE__ */ React.createElement("button", { type: "button", className: "lien-btn", onClick: () => setModifP(true) }, "gérer l'équipe"))), /* @__PURE__ */ React.createElement("div", { className: "barre-fond", style: { marginTop: 8 } }, /* @__PURE__ */ React.createElement("i", { style: { width: `${Math.round(a.taux * 100)}%`, background: "var(--violet)" } }), /* @__PURE__ */ React.createElement("span", null, Math.round(a.taux * 100), " % · ", a.fait, "/", a.n, " tâches", a.jalons.length ? ` · jalons ${a.jalonsFaits}/${a.jalons.length}` : "", a.retard ? ` · ` : "", a.retard ? /* @__PURE__ */ React.createElement("b", { className: "t-retard" }, a.retard, " en retard") : ""))), /* @__PURE__ */ React.createElement(Onglets, { liste: [{ id: "liste", lib: "Liste" }, { id: "tableau", lib: "Tableau" }, { id: "echeancier", lib: "Échéancier", n: a.retard }, { id: "indicateurs", lib: "Indicateurs" }, { id: "points", lib: "Points d'étape" }], actif: onglet, onChange: setOnglet }), ["liste", "tableau"].includes(onglet) && /* @__PURE__ */ React.createElement("div", { className: "actions", style: { marginBottom: 10, alignItems: "center" } }, peutEditer && /* @__PURE__ */ React.createElement("button", { className: "btn primaire", onClick: () => nouvelleTache() }, /* @__PURE__ */ React.createElement(Icone, { nom: "plus", taille: 15 }), " Tâche"), peutEditer && onglet === "liste" && /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: ajouterSection }, "+ Étape"), /* @__PURE__ */ React.createElement("select", { className: "input", style: { width: "auto", marginLeft: "auto" }, "aria-label": "Filtrer par responsable", value: fResp, onChange: (e) => setFResp(e.target.value) }, /* @__PURE__ */ React.createElement("option", { value: "" }, "Tous les responsables"), responsables.map((r) => /* @__PURE__ */ React.createElement("option", { key: r }, r))), /* @__PURE__ */ React.createElement("label", { className: "petit" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: masquerFaites, onChange: (e) => setMasquerFaites(e.target.checked) }), " Masquer les tâches terminées")), onglet === "liste" && p.sections.map((s, i) => {
+  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "actions", style: { marginBottom: 10 } }, /* @__PURE__ */ React.createElement("button", { className: "btn mini", onClick: retour }, "‹ Mes projets")), /* @__PURE__ */ React.createElement("div", { className: "carte projet-tete" }, /* @__PURE__ */ React.createElement("div", { className: "actions", style: { alignItems: "baseline" } }, /* @__PURE__ */ React.createElement("h2", { style: { margin: 0, fontSize: 20 } }, p.nom), /* @__PURE__ */ React.createElement(Badge, { s: p.statut === "Actif" ? "En cours" : p.statut === "Terminé" ? "Réalisé" : p.statut }), /* @__PURE__ */ React.createElement("span", { className: `meteo m${METEO_PROJET.indexOf(p.meteo || "Dans les temps")}` }, p.meteo || "Dans les temps"), peutEditer && /* @__PURE__ */ React.createElement("div", { style: { marginLeft: "auto" }, className: "actions" }, /* @__PURE__ */ React.createElement("button", { className: "btn mini", onClick: () => setModifP(true) }, "Modifier le projet"), /* @__PURE__ */ React.createElement("button", { className: "btn mini", onClick: copier }, "Copier le point d'avancement"), /* @__PURE__ */ React.createElement("button", { className: "btn mini", onClick: exporter }, "Excel"))), /* @__PURE__ */ React.createElement("p", { className: "sous" }, perimetreProjet(p), p.commanditaire ? ` · pour ${p.commanditaire}` : "", " · du ", fmtDate(p.debut), p.fin ? ` au ${fmtDate(p.fin)}` : ""), p.objectif && /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0" } }, /* @__PURE__ */ React.createElement("b", null, "Objectif :"), " ", p.objectif), /* @__PURE__ */ React.createElement("p", { className: "petit", style: { margin: "4px 0" } }, /* @__PURE__ */ React.createElement("b", null, "Équipe :"), " ", responsables.map((r, k) => /* @__PURE__ */ React.createElement(React.Fragment, { key: r }, k > 0 && " · ", peutEditer && r !== "Moi" ? /* @__PURE__ */ React.createElement("button", { type: "button", className: "lien-btn membre", title: "Renommer (ex. remplacer le rôle par le nom)", onClick: () => renommerMembre(r) }, r) : r)), peutEditer && /* @__PURE__ */ React.createElement(React.Fragment, null, " · ", /* @__PURE__ */ React.createElement("button", { type: "button", className: "lien-btn", onClick: () => setModifP(true) }, "gérer l'équipe"))), /* @__PURE__ */ React.createElement("div", { className: "barre-fond", style: { marginTop: 8 } }, /* @__PURE__ */ React.createElement("i", { style: { width: `${Math.round(a.taux * 100)}%`, background: "var(--violet)" } }), /* @__PURE__ */ React.createElement("span", null, Math.round(a.taux * 100), " % · ", a.fait, "/", a.n, " tâches", a.jalons.length ? ` · jalons ${a.jalonsFaits}/${a.jalons.length}` : "", a.retard ? ` · ` : "", a.retard ? /* @__PURE__ */ React.createElement("b", { className: "t-retard" }, a.retard, " en retard") : ""))), /* @__PURE__ */ React.createElement(Onglets, { liste: [{ id: "suivi", lib: "Suivi" }, { id: "liste", lib: "Liste" }, { id: "tableau", lib: "Tableau" }, { id: "echeancier", lib: "Échéancier", n: a.retard }, { id: "indicateurs", lib: "Indicateurs" }, { id: "points", lib: "Points d'étape" }], actif: onglet, onChange: setOnglet }), ["liste", "tableau"].includes(onglet) && /* @__PURE__ */ React.createElement("div", { className: "actions", style: { marginBottom: 10, alignItems: "center" } }, peutEditer && /* @__PURE__ */ React.createElement("button", { className: "btn primaire", onClick: () => nouvelleTache() }, /* @__PURE__ */ React.createElement(Icone, { nom: "plus", taille: 15 }), " Tâche"), peutEditer && onglet === "liste" && /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: ajouterSection }, "+ Étape"), /* @__PURE__ */ React.createElement("select", { className: "input", style: { width: "auto", marginLeft: "auto" }, "aria-label": "Filtrer par responsable", value: fResp, onChange: (e) => setFResp(e.target.value) }, /* @__PURE__ */ React.createElement("option", { value: "" }, "Tous les responsables"), responsables.map((r) => /* @__PURE__ */ React.createElement("option", { key: r }, r))), /* @__PURE__ */ React.createElement("label", { className: "petit" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: masquerFaites, onChange: (e) => setMasquerFaites(e.target.checked) }), " Masquer les tâches terminées")), onglet === "liste" && p.sections.map((s, i) => {
     const L = triEch(visibles.filter((t) => t.sectionId === s.id));
     const tot = p.taches.filter((t) => t.sectionId === s.id);
     const f = tot.filter((t) => t.statut === "Terminé").length;
@@ -6456,8 +6890,8 @@ function PageProjet({ ctx, p, majProjet, supprimerProjet, retour, tacheInitiale 
     return /* @__PURE__ */ React.createElement("div", { key: st, className: `kol ${survol === st ? "survol" : ""}`, onDragOver: (e) => {
       e.preventDefault();
       setSurvol(st);
-    }, onDragLeave: () => setSurvol(""), onDrop: (e) => deposer("statut", st, e) }, /* @__PURE__ */ React.createElement("div", { className: "jour-tete" }, st, " ", /* @__PURE__ */ React.createElement("span", { className: "petit" }, L.length)), L.map((t) => /* @__PURE__ */ React.createElement(LigneTacheProjet, { key: t.id, t, carte: true, ...props })));
-  })), onglet === "echeancier" && /* @__PURE__ */ React.createElement("div", { className: "carte" }, /* @__PURE__ */ React.createElement("p", { className: "sous" }, "Les tâches restantes, rangées par semaine d'échéance. Les jalons sont marqués ◆."), !Object.keys(semaines).length ? /* @__PURE__ */ React.createElement(Vide, null, "Toutes les tâches sont terminées.") : Object.keys(semaines).sort().map((k) => /* @__PURE__ */ React.createElement("div", { key: k, style: { marginBottom: 12 } }, /* @__PURE__ */ React.createElement("div", { className: `sec ${k === "00" ? "t-retard" : ""}` }, libSem(k), " · ", semaines[k].length), /* @__PURE__ */ React.createElement("div", { className: "taches" }, triEch(semaines[k]).map((t) => /* @__PURE__ */ React.createElement(LigneTacheProjet, { key: t.id, t, carte: true, ...props })))))), onglet === "indicateurs" && /* @__PURE__ */ React.createElement(IndicateursProjet, { p, maj, peutEditer }), onglet === "points" && /* @__PURE__ */ React.createElement("div", { className: "carte" }, /* @__PURE__ */ React.createElement("p", { className: "sous" }, "Décisions, points de vigilance, comptes rendus de réunion. Le dernier point est repris dans le point d'avancement copié pour le mail."), peutEditer && /* @__PURE__ */ React.createElement("div", { className: "actions", style: { marginBottom: 10 } }, /* @__PURE__ */ React.createElement("textarea", { className: "input", rows: 2, style: { flex: 1 }, placeholder: "Ex. Réunion qualité : seuil d'accord fixé à 85 %, second tour de calibrage le 10/12", value: point, onChange: (e) => setPoint(e.target.value) }), /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: ajouterPoint }, "Ajouter")), (p.points || []).length ? /* @__PURE__ */ React.createElement("ul", { className: "etapes" }, [...p.points].map((x, k) => ({ ...x, k })).sort((x, y) => y.date.localeCompare(x.date)).map((x) => /* @__PURE__ */ React.createElement("li", { key: x.k }, /* @__PURE__ */ React.createElement("b", null, fmtDate(x.date)), " · ", x.texte, " ", peutEditer && /* @__PURE__ */ React.createElement("button", { className: "btn mini", "aria-label": "Retirer le point", onClick: () => maj((y) => ({ ...y, points: y.points.filter((_, j) => j !== x.k) })) }, "×")))) : /* @__PURE__ */ React.createElement(Vide, null, "Aucun point d'étape noté.")), edition && /* @__PURE__ */ React.createElement(DetailTacheProjet, { p, tache: edition, responsables, onFermer: () => setEdition(null), onEnregistrer: enregistrerTache, onSupprimer: (id) => {
+    }, onDragLeave: () => setSurvol(""), onDrop: (e) => deposer("statut", st, e) }, /* @__PURE__ */ React.createElement("div", { className: "kol-tete" }, /* @__PURE__ */ React.createElement("i", { style: { background: COUL_STATUT[st] } }), st, " ", /* @__PURE__ */ React.createElement("span", { className: "petit" }, L.length)), L.map((t) => /* @__PURE__ */ React.createElement(LigneTacheProjet, { key: t.id, t, carte: true, ...props })));
+  })), onglet === "echeancier" && /* @__PURE__ */ React.createElement("div", { className: "carte" }, /* @__PURE__ */ React.createElement("p", { className: "sous" }, "Les tâches restantes, rangées par semaine d'échéance. Les jalons sont marqués ◆."), !Object.keys(semaines).length ? /* @__PURE__ */ React.createElement(Vide, null, "Toutes les tâches sont terminées.") : Object.keys(semaines).sort().map((k) => /* @__PURE__ */ React.createElement("div", { key: k, style: { marginBottom: 12 } }, /* @__PURE__ */ React.createElement("div", { className: `sec ${k === "00" ? "t-retard" : ""}` }, libSem(k), " · ", semaines[k].length), /* @__PURE__ */ React.createElement("div", { className: "taches" }, triEch(semaines[k]).map((t) => /* @__PURE__ */ React.createElement(LigneTacheProjet, { key: t.id, t, carte: true, ...props })))))), onglet === "suivi" && /* @__PURE__ */ React.createElement(GanttProjet, { p, onOuvrir: setEdition, maj, peutEditer, equipe: responsables }), onglet === "indicateurs" && /* @__PURE__ */ React.createElement(IndicateursProjet, { p, maj, peutEditer }), onglet === "points" && /* @__PURE__ */ React.createElement("div", { className: "carte" }, /* @__PURE__ */ React.createElement("p", { className: "sous" }, "Décisions, points de vigilance, comptes rendus de réunion. Le dernier point est repris dans le point d'avancement copié pour le mail."), peutEditer && /* @__PURE__ */ React.createElement("div", { className: "actions", style: { marginBottom: 10 } }, /* @__PURE__ */ React.createElement("textarea", { className: "input", rows: 2, style: { flex: 1 }, placeholder: "Ex. Réunion qualité : seuil d'accord fixé à 85 %, second tour de calibrage le 10/12", value: point, onChange: (e) => setPoint(e.target.value) }), /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: ajouterPoint }, "Ajouter")), (p.points || []).length ? /* @__PURE__ */ React.createElement("ul", { className: "etapes" }, [...p.points].map((x, k) => ({ ...x, k })).sort((x, y) => y.date.localeCompare(x.date)).map((x) => /* @__PURE__ */ React.createElement("li", { key: x.k }, /* @__PURE__ */ React.createElement("b", null, fmtDate(x.date)), " · ", x.texte, " ", peutEditer && /* @__PURE__ */ React.createElement("button", { className: "btn mini", "aria-label": "Retirer le point", onClick: () => maj((y) => ({ ...y, points: y.points.filter((_, j) => j !== x.k) })) }, "×")))) : /* @__PURE__ */ React.createElement(Vide, null, "Aucun point d'étape noté.")), edition && /* @__PURE__ */ React.createElement(DetailTacheProjet, { p, tache: edition, responsables, onFermer: () => setEdition(null), onEnregistrer: enregistrerTache, onSupprimer: (id) => {
     maj((x) => ({ ...x, taches: x.taches.filter((t) => t.id !== id) }));
     setEdition(null);
   } }), modifP && /* @__PURE__ */ React.createElement(FormProjet, { ctx, projet: p, onFermer: () => setModifP(false), onEnregistrer: (e) => {
