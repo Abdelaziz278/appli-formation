@@ -974,13 +974,17 @@ function lignesOrange(objs, nomFichier, horsFibre, titre, act) {
     const n = norm(parent || lib);
     codes.push({ code: lib, remarque: lib, famille: MARQUEURS_CONSEILLER.some((m) => n.includes(m) || norm(lib).includes(m)) ? "Conseiller" : /erreur client satisfait/.test(n) ? "Pas de reproche" : /technique|passerelle/.test(n) ? "Technique" : /pas interess|offre|prix/.test(n) ? "Offre et sollicitation" : /mecontent/.test(n) ? "Orange" : "Autre", qui: "", axe: "", module: "" });
   };
+  const aEnrichir = objs.filter((o) => o.__seul);
+  objs = objs.filter((o) => !o.__seul);
   const rows = objs.map((o) => {
     const m1 = libMarqueur(o.m1), m2 = libMarqueur(o.m2);
     ajouterCode(m1);
     if (m2) ajouterCode(m2, m1);
     const note = parseInt(o.note, 10);
-    return [dateOrange(o.date), "", act.lib, satOrange(o.ecoute), null, o.v || "", m1, m2, norm(o.lev) === "oui" ? "O" : norm(o.lev) === "non" ? "N" : "", note >= 1 && note <= 5 ? note : null, o.id || "", [o.dispo, o.ecoute, o.conseils, o.interet].map(dimOrange).join("")];
+    return [dateOrange(o.date), o.agent || "", act.lib, satOrange(o.ecoute), null, o.v || "", m1, m2, norm(o.lev) === "oui" ? "O" : norm(o.lev) === "non" ? "N" : "", note >= 1 && note <= 5 ? note : null, o.id || "", [o.dispo, o.ecoute, o.conseils, o.interet].map(dimOrange).join("")];
   });
+  const enrichir = aEnrichir.map((o) => ({ agent: o.agent || "", id: o.id || "", cle: cleVerbatim(o.v, o.note), m1: libMarqueur(o.m1), m2: libMarqueur(o.m2) })).filter((x) => x.agent && (x.id || x.cle));
+  const nomsTous = distincts([...rows.map((r) => r[1]), ...enrichir.map((x) => x.agent)].filter(Boolean));
   const insat = rows.filter((r) => r[9] !== null && r[9] <= 3).length;
   return {
     type: "retours",
@@ -989,49 +993,64 @@ function lignesOrange(objs, nomFichier, horsFibre, titre, act) {
     sous: act.lib,
     activiteOrange: act.lib,
     rows,
-    meta: { codes, source: "orange", sansConseiller: true },
-    noms: [],
+    meta: { codes, source: "orange", sansConseiller: !rows.some((r) => r[1]) },
+    enrichir,
+    noms: nomsTous,
     periode: periodeDe(rows.map((r) => r[0])),
-    resume: [`${rows.length} réponse${rows.length > 1 ? "s" : ""} ${act.titre}`, `${insat} insatisfait${insat > 1 ? "s" : ""} (note 1 à 3)`, `${rows.filter((r) => r[6]).length} déjà classés par Orange`, ...horsFibre ? [`${horsFibre} ligne${horsFibre > 1 ? "s" : ""} d'autres activités écartée${horsFibre > 1 ? "s" : ""}`] : []]
+    resume: [`${rows.length} réponse${rows.length > 1 ? "s" : ""} ${act.titre}`, `${insat} insatisfait${insat > 1 ? "s" : ""} (note 1 à 3)`, ...nomsTous.length ? [`${rows.filter((r) => r[1]).length + enrichir.length} réponses nommées par le contrôleur qualité (${nomsTous.length} agents)`] : [], `${rows.filter((r) => r[6]).length} déjà classés par Orange`, ...horsFibre ? [`${horsFibre} ligne${horsFibre > 1 ? "s" : ""} d'autres activités écartée${horsFibre > 1 ? "s" : ""}`] : []]
   };
 }
 const ACTS_ORANGE = [{ lib: "Fibre", titre: "Fibre", test: (n) => n === "fibre" }, { lib: "Mobile", titre: "Cross (Mobile)", test: (n) => n === "mobile" }];
-const lotsOrange = (lignes, h, c, nomFichier, titre) => {
-  const groupes = ACTS_ORANGE.map((a) => ({ a, parId: {} }));
-  let total = 0;
-  lignes.slice(h + 1).forEach((l) => {
+const cleVerbatim = (v, note) => {
+  const t = norm(v).replace(/[^a-z0-9]+/g, " ").trim().slice(0, 80);
+  return t.length >= 8 ? t + "|" + (parseInt(note, 10) || "") : "";
+};
+const nettoyerNom = (s) => String(s || "").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
+const lotsOrange = (sources, nomFichier, titre) => {
+  const groupes = ACTS_ORANGE.map((a) => ({ a, objs: [], parId: {}, parNum: {}, parV: {} }));
+  let total = 0, hors = 0;
+  sources.forEach(({ lignes, h, c, enrichit }) => lignes.slice(h + 1).forEach((l) => {
     const id = txt(l, c.id);
-    if (!id && !txt(l, c.v)) return;
+    const v = txt(l, c.v);
+    if (!id && !v) return;
     total++;
     const g = groupes.find((x) => x.a.test(norm(txt(l, c.act))));
-    if (!g) return;
-    const k = id || txt(l, c.date) + txt(l, c.v);
-    const o = g.parId[k] || (g.parId[k] = {});
+    if (!g) {
+      hors++;
+      return;
+    }
+    const num = c.num >= 0 ? txt(l, c.num).replace(/\D/g, "").replace(/^0+/, "") : "";
+    const kv = cleVerbatim(v, txt(l, c.note));
+    let o = id && g.parId[id] || num.length >= 6 && g.parNum[num] || kv && g.parV[kv] || (!id && !num ? g.parId["§" + txt(l, c.date) + v] : null);
+    if (!o) {
+      o = enrichit ? { __seul: true } : {};
+      g.objs.push(o);
+    }
     Object.entries(c).forEach(([x, i]) => {
-      const val = txt(l, i);
+      if (x === "num") return;
+      const val = x === "agent" ? nettoyerNom(txt(l, i)) : txt(l, i);
       if (val && !o[x]) o[x] = val;
     });
-  });
-  const lus = groupes.filter((g) => Object.keys(g.parId).length);
+    if (id) g.parId[id] = o;
+    if (num.length >= 6) g.parNum[num] = o;
+    if (kv) g.parV[kv] = o;
+    if (!id && !num) g.parId["§" + txt(l, c.date) + v] = o;
+  }));
+  const lus = groupes.filter((g) => g.objs.length);
   if (!lus.length) {
-    const vues = [...new Set(lignes.slice(h + 1).map((l) => txt(l, c.act)).filter(Boolean))];
+    const vues = [...new Set(sources.flatMap(({ lignes, h, c }) => lignes.slice(h + 1).map((l) => txt(l, c.act))).filter(Boolean))];
     throw new Error(`ce fichier ne contient que l'activité ${vues.join(", ") || "inconnue"}. Seules les réponses Fibre et Mobile (Cross) sont reprises dans l'outil.`);
   }
-  const hors = total - lignes.slice(h + 1).filter((l) => {
-    const id = txt(l, c.id);
-    return (id || txt(l, c.v)) && ACTS_ORANGE.some((a) => a.test(norm(txt(l, c.act))));
-  }).length;
-  return lus.map((g) => lignesOrange(Object.values(g.parId), nomFichier, hors, titre, g.a));
+  return lus.map((g) => lignesOrange(g.objs, nomFichier, hors, titre, g.a));
 };
 function lireSondageOrange(lignes, h, nomFichier) {
   const e = lignes[h];
   const c = { date: colonne(e, "Date (+00:00 GMT)", "Date"), id: colonne(e, "Capsule"), act: colonne(e, "Activité campagne"), note: colonne(e, "Q1_ETO"), v: colonne(e, "QO1"), dispo: colonne(e, "Q2_0_SMI"), ecoute: colonne(e, "Q2_2_SMI"), conseils: colonne(e, "Q2_3_SMI"), interet: colonne(e, "Q2_4_SMI"), m1: colonne(e, "Q1_ticket"), m2: colonne(e, "Q2_ticket"), lev: colonne(e, "Q5_ticket") };
-  return lotsOrange(lignes, h, c, nomFichier, "Satisfaction client Orange");
+  return lotsOrange([{ lignes, h, c }], nomFichier, "Satisfaction client Orange");
 }
-function lireQualifCombinee(lignes, h, nomFichier) {
-  const e = lignes[h];
-  const c = { date: colonne(e, "Date"), id: colonne(e, "Capsule"), act: colonne(e, "Activité"), note: colonne(e, "Note globale"), v: colonne(e, "Verbatim"), dispo: colonne(e, "Disponibilité"), ecoute: colonne(e, "Qualité écoute"), conseils: colonne(e, "Satisfaction conseils"), interet: colonne(e, "Intérêt appel"), m1: colonne(e, "Marqueur"), m2: colonne(e, "Sous marqueur"), lev: colonne(e, "Action CC") };
-  return lotsOrange(lignes, h, c, nomFichier, "Qualification combinée SAT + INSAT");
+const colonnesQualif = (e) => ({ date: colonne(e, "Date"), id: colonne(e, "Capsule"), act: colonne(e, "Activité"), note: colonne(e, "Note globale"), v: colonne(e, "Verbatim"), dispo: colonne(e, "Disponibilité"), ecoute: colonne(e, "Qualité écoute"), conseils: colonne(e, "Satisfaction conseils"), interet: colonne(e, "Intérêt appel"), m1: colonne(e, "Marqueur"), m2: colonne(e, "Sous marqueur"), lev: colonne(e, "Action CC"), agent: colonne(e, "Agent", "Conseiller"), num: colonne(e, "Numéro") });
+function lireQualifCombinee(sources, nomFichier) {
+  return lotsOrange(sources.map(({ lignes, h, enrichit }) => ({ lignes, h, enrichit, c: colonnesQualif(lignes[h]) })), nomFichier, "Qualification combinée SAT + INSAT");
 }
 const lireCommentaireProd = (t) => {
   const n = norm(t);
@@ -1069,10 +1088,21 @@ async function analyserFichier(fichier) {
     const hP = ligneEntete(l, ["bon", "moyen", "mauvais"], 10);
     if (hP >= 0 && colonne(l[hP], "Agent", "Conseiller") >= 0) return lireAvisProd(l, hP, fichier.name);
   }
-  for (const n of wb.noms) {
-    const l = await wb.feuille(n);
-    const hC = ligneEntete(l, ["type", "capsule", "note globale"], 10);
-    if (hC >= 0) return lireQualifCombinee(l, hC, fichier.name);
+  {
+    const sources = [];
+    for (const n of wb.noms) {
+      const l = await wb.feuille(n);
+      const hC = ligneEntete(l, ["type", "capsule", "note globale"], 10);
+      if (hC >= 0) sources.push({ lignes: l, h: hC });
+    }
+    if (sources.length) {
+      for (const n of wb.noms) {
+        const l = await wb.feuille(n);
+        const hA = ligneEntete(l, ["agent", "note globale", "verbatim"], 10);
+        if (hA >= 0 && !sources.some((x) => x.lignes === l)) sources.push({ lignes: l, h: hA, enrichit: true });
+      }
+      return lireQualifCombinee(sources, fichier.name);
+    }
   }
   for (const n of wb.noms) {
     const l = await wb.feuille(n);
@@ -2593,11 +2623,15 @@ function Outil({ user, modeLocalInitial }) {
         else (parCle2[cleR(r)] = parCle2[cleR(r)] || []).push(i);
       });
       const ajout = [];
-      let deja = 0, completes = 0;
+      let deja = 0, completes = 0, nomsAjoutes = 0;
       a.rows.forEach((n) => {
         let i = n[10] && parCap[n[10]] !== void 0 ? parCap[n[10]] : void 0;
         if (i === void 0) {
           const l = parCle2[cleR(n)];
+          if (l && l.length) i = l.shift();
+        }
+        if (i === void 0 && n[1]) {
+          const l = parCle2[cleR([n[0], "", ...n.slice(2)])];
           if (l && l.length) i = l.shift();
         }
         if (i === void 0) {
@@ -2608,6 +2642,10 @@ function Outil({ user, modeLocalInitial }) {
         }
         deja++;
         const r = rows[i];
+        if (!r[1] && n[1]) {
+          r[1] = n[1];
+          nomsAjoutes++;
+        }
         if (!r[6] && n[6]) {
           r[6] = n[6];
           r[7] = n[7];
@@ -2617,8 +2655,37 @@ function Outil({ user, modeLocalInitial }) {
         for (let k = 9; k < n.length; k++) if ((r[k] === void 0 || r[k] === null || r[k] === "" || k === 11 && /^-+$/.test(r[k])) && n[k] !== void 0 && n[k] !== null && n[k] !== "") r[k] = n[k];
         if (n[10]) parCap[n[10]] = i;
       });
+      let nonTrouves = 0;
+      if ((a.enrichir || []).length) {
+        const cleV = (r) => {
+          const t = norm(r[5]).replace(/[^a-z0-9]+/g, " ").trim().slice(0, 80);
+          return t.length >= 8 ? t + "|" + (parseInt(r[9], 10) || "") : "";
+        };
+        const parV = {};
+        rows.forEach((r, i) => {
+          const k = cleV(r);
+          if (k) (parV[k] = parV[k] || []).push(i);
+        });
+        a.enrichir.forEach((x) => {
+          const i = x.id && parCap[x.id] !== void 0 ? parCap[x.id] : x.cle && parV[x.cle] ? parV[x.cle].find((j) => !rows[j][1]) ?? parV[x.cle][0] : void 0;
+          if (i === void 0) {
+            nonTrouves++;
+            return;
+          }
+          const r = rows[i];
+          if (!r[1]) {
+            r[1] = x.agent;
+            nomsAjoutes++;
+          }
+          if (!r[6] && x.m1) {
+            r[6] = x.m1;
+            r[7] = x.m2;
+            completes++;
+          }
+        });
+      }
       await ecrireLot("retours", projet, activite, { ...a.meta || {}, codes }, rows, { ...infos, ...periodeFus(rows) });
-      return bilanFus("réponse client", "réponses clients", ajout.length, deja, rows.length) + (completes ? ` ${pl(completes, "classement")} ${completes > 1 ? "repris" : "repris"} du fichier.` : "") + suffixe;
+      return bilanFus("réponse client", "réponses clients", ajout.length, deja, rows.length) + (completes ? ` ${pl(completes, "classement")} ${completes > 1 ? "repris" : "repris"} du fichier.` : "") + (nomsAjoutes ? ` Nom de l'agent ajouté sur ${pl(nomsAjoutes, "réponse")}.` : "") + (nonTrouves ? ` ${nonTrouves} réponse${nonTrouves > 1 ? "s" : ""} du contrôleur qualité non ${nonTrouves > 1 ? "retrouvées" : "retrouvée"} dans l'outil : importe d'abord le fichier satisfaction du mois concerné, puis réimporte ce fichier.` : "") + suffixe;
     }
     if (a.type === "grille") {
       const anc = grilles.find((g) => !g.archive && g.projet === projet && g.activite === activite);
