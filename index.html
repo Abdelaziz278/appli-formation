@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- GRC Pilot · version du 01/12/2026 (v20) -->
+<!-- GRC Pilot · version du 01/12/2026 (v21) -->
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
@@ -2693,6 +2693,15 @@ function Outil({ user, modeLocalInitial }) {
         const t = norm(r[5]).replace(/[^a-z0-9]+/g, " ").trim().slice(0, 80);
         return t.length >= 1 && r[9] !== void 0 && r[9] !== null && r[9] !== "" ? [String(r[0]).slice(0, 10), parseInt(r[9], 10), t].join("|") : "";
       };
+      const cleVL = (r) => {
+        const t = norm(r[5]).replace(/[^a-z0-9]+/g, " ").trim();
+        return t.length >= 20 ? t.slice(0, 80) : "";
+      };
+      const proches = (a2, b) => {
+        const x = String(a2 || "").slice(0, 10), y = String(b || "").slice(0, 10);
+        if (!x || !y) return true;
+        return Math.abs(/* @__PURE__ */ new Date(x + "T12:00:00") - /* @__PURE__ */ new Date(y + "T12:00:00")) <= 864e5 * 1.5;
+      };
       const rows = anciennes.map((r) => [...r]);
       const parCap = {}, parCle2 = {}, parJV = {};
       rows.forEach((r, i) => {
@@ -2716,6 +2725,13 @@ function Outil({ user, modeLocalInitial }) {
         if (i === void 0 && a.meta.source === "orange") {
           const k = cleJV(n);
           if (k && parJV[k] !== void 0 && (!n[10] || !rows[parJV[k]][10]) && (n[10] || n[1])) i = parJV[k];
+        }
+        if (i === void 0 && a.meta.source === "orange" && (n[10] || n[1])) {
+          const kl = cleVL(n);
+          if (kl) {
+            const j = rows.findIndex((r2) => (!n[10] ? !!r2[10] : !r2[10] && !!r2[1]) && cleVL(r2) === kl && proches(r2[0], n[0]));
+            if (j >= 0) i = j;
+          }
         }
         if (i === void 0) {
           rows.push(n);
@@ -2778,11 +2794,23 @@ function Outil({ user, modeLocalInitial }) {
             if (k && avecCap[k] === void 0) avecCap[k] = i;
           }
         });
+        const parVL = {};
+        rows.forEach((r, i) => {
+          if (r[10]) {
+            const kl = cleVL(r);
+            if (kl) (parVL[kl] = parVL[kl] || []).push(i);
+          }
+        });
         const aRetirer = /* @__PURE__ */ new Set();
         rows.forEach((r, i) => {
           if (r[10]) return;
           const k = cleJV(r);
-          const j = k ? avecCap[k] : void 0;
+          let j = k ? avecCap[k] : void 0;
+          if (j === void 0 && r[1]) {
+            const kl = cleVL(r);
+            const l = kl ? (parVL[kl] || []).filter((x) => proches(rows[x][0], r[0])) : [];
+            if (l.length === 1) j = l[0];
+          }
           if (j === void 0) return;
           const c = rows[j];
           if (!c[1] && r[1]) c[1] = r[1];
