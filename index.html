@@ -1124,6 +1124,13 @@ async function analyserFichier(fichier) {
     if (h >= 0) ongletsGrille.push({ n, l, h });
   }
   if (ongletsGrille.length) return ongletsGrille.map((o) => lireGrilleObservation(o.n, o.l, o.h, fichier.name));
+  const ongletsBareme = [];
+  for (const n of wb.noms) {
+    const l = await wb.feuille(n);
+    const h = ligneEntete(l, ["item", "note acquis", "description acquis"], 20);
+    if (h >= 0) ongletsBareme.push({ n, l, h });
+  }
+  if (ongletsBareme.length) return ongletsBareme.map((o) => lireGrilleBareme(o.n, o.l, o.h, fichier.name));
   for (const n of wb.noms) {
     const l = await wb.feuille(n);
     const h = ligneEntete(l, ["critere", "points d'observation"], 40);
@@ -1143,7 +1150,7 @@ async function analyserFichier(fichier) {
   }
   if (wb.trouver("ecoutes") && wb.trouver("referentiel", "referentiel grc", "referentiel grille")) return await lireGrille(wb, fichier.name);
   if (wb.trouver("plan d'action") || wb.trouver("suivi individuel") || wb.trouver("agents") && wb.trouver("objectifs", "objectifs de coaching")) return await lirePlan(wb, fichier.name);
-  throw new Error("Fichier non reconnu. L'outil lit cinq modèles : analyse des évaluations qualité, analyse des retours clients, grille d'évaluation GRC, suivi du plan d'action, et classeur de suivi GRC avec un onglet « Saisie ».");
+  throw new Error("Fichier non reconnu. L'outil lit cinq modèles : analyse des évaluations qualité, analyse des retours clients, grille d'évaluation GRC (dont le barème Element · Item · Note / Description Acquis…), suivi du plan d'action, et classeur de suivi GRC avec un onglet « Saisie ».");
 }
 async function lireQualite(wb, lignes, h, nomFichier) {
   const e = lignes[h];
@@ -1458,6 +1465,71 @@ function lireGrilleObservation(onglet, lignes, h, nomFichier) {
     canal: prefixe === "S" ? "Sortant" : prefixe === "E" ? "Entrant" : "",
     nouvelleGrille: true,
     resume: [`${items.length} critères GRC`, `${blocs.length} blocs`, "notation 2 / 1 / 0, N/O exclu"]
+  };
+}
+function lireGrilleBareme(onglet, lignes, h, nomFichier) {
+  const e = lignes[h];
+  const c = {
+    bloc: colonne(e, "Element", "Élément", "Bloc", "Thème"),
+    item: colonne(e, "Item", "Critère"),
+    pa: colonne(e, "Note Acquis"),
+    da: colonne(e, "Description Acquis"),
+    pp: colonne(e, "Note partiel"),
+    dp: colonne(e, "Description Partiel"),
+    pn: colonne(e, "Note Non acquis"),
+    dn: colonne(e, "Description Non Acquis"),
+    pna: colonne(e, "Note NA"),
+    dna: colonne(e, "Description NA"),
+    psi: colonne(e, "Note SI"),
+    dsi: colonne(e, "Description SI")
+  };
+  const nom = [onglet, txt(lignes[0], 0)].join(" ");
+  const prefixe = /sortant/.test(norm(nom)) ? "S" : /entrant/.test(norm(nom)) ? "E" : "G";
+  const num = (v) => {
+    const x = parseFloat(String(v).replace(",", "."));
+    return isNaN(x) ? null : x;
+  };
+  const items = [];
+  let bloc = "";
+  for (const l of lignes.slice(h + 1)) {
+    const it = txt(l, c.item);
+    if (txt(l, c.bloc)) bloc = txt(l, c.bloc);
+    if (!it) continue;
+    const pts2 = num(txt(l, c.pa)) ?? 2;
+    const pp = num(txt(l, c.pp));
+    const dna = txt(l, c.dna);
+    const dsi = txt(l, c.dsi);
+    items.push({
+      code: `${prefixe}${pad(items.length + 1)}`,
+      item: it,
+      court: it,
+      point: bloc,
+      pts: pts2,
+      ptsPartiel: pp ?? 0,
+      partielOk: pp !== null || !!txt(l, c.dp),
+      na: !!dna || num(txt(l, c.pna)) !== null,
+      siOk: !!dsi || num(txt(l, c.psi)) !== null,
+      acquis: txt(l, c.da),
+      partiel: txt(l, c.dp),
+      nonAcquis: txt(l, c.dn),
+      casNA: dna ? `Non applicable si : ${dna} (exclu du calcul).` : "",
+      si: dsi
+    });
+  }
+  if (!items.length) throw new Error(`Onglet « ${onglet} » : aucun item trouvé.`);
+  const blocs = distincts(items.map((i) => i.point));
+  const nNA = items.filter((i) => i.na).length;
+  return {
+    type: "grille",
+    titre: `Grille GRC · ${onglet.replace(/^grille\s*(grc\s*)?/i, "")}`,
+    fichier: `${nomFichier} · ${onglet}`,
+    grille: items,
+    ecoutes: [],
+    noms: [],
+    periode: { du: "", au: "" },
+    canal: prefixe === "S" ? "Sortant" : prefixe === "E" ? "Entrant" : "",
+    nouvelleGrille: true,
+    resume: [`${items.length} critères GRC`, `${blocs.length} blocs`, `notation ${distincts(items.map((i) => String(i.pts))).join("/")} / ${distincts(items.map((i) => String(i.ptsPartiel))).join("/")} / 0`, nNA ? `N/A possible sur ${nNA} critère${nNA > 1 ? "s" : ""}` : "pas de N/A"]
   };
 }
 async function lireGrilleFiche(wb, onglet, lignes, h, nomFichier) {
@@ -2616,11 +2688,17 @@ function Outil({ user, modeLocalInitial }) {
         if (!codes.some((x) => x.code === c.code)) codes.push(c);
       });
       const cleR = (r) => [r[0], cleNom(r[1]), r[2], r[3], r[4], r[5]].join("|");
+      const cleJV = (r) => {
+        const t = norm(r[5]).replace(/[^a-z0-9]+/g, " ").trim().slice(0, 80);
+        return t.length >= 1 && r[9] !== void 0 && r[9] !== null && r[9] !== "" ? [String(r[0]).slice(0, 10), parseInt(r[9], 10), t].join("|") : "";
+      };
       const rows = anciennes.map((r) => [...r]);
-      const parCap = {}, parCle2 = {};
+      const parCap = {}, parCle2 = {}, parJV = {};
       rows.forEach((r, i) => {
         if (r[10]) parCap[r[10]] = i;
         else (parCle2[cleR(r)] = parCle2[cleR(r)] || []).push(i);
+        const k = cleJV(r);
+        if (k && parJV[k] === void 0) parJV[k] = i;
       });
       const ajout = [];
       let deja = 0, completes = 0, nomsAjoutes = 0;
@@ -2634,10 +2712,16 @@ function Outil({ user, modeLocalInitial }) {
           const l = parCle2[cleR([n[0], "", ...n.slice(2)])];
           if (l && l.length) i = l.shift();
         }
+        if (i === void 0 && (!n[10] || a.meta.source === "orange")) {
+          const k = cleJV(n);
+          if (k && parJV[k] !== void 0 && (!n[10] || !rows[parJV[k]][10])) i = parJV[k];
+        }
         if (i === void 0) {
           rows.push(n);
           ajout.push(n);
           if (n[10]) parCap[n[10]] = rows.length - 1;
+          const k = cleJV(n);
+          if (k && parJV[k] === void 0) parJV[k] = rows.length - 1;
           return;
         }
         deja++;
@@ -2684,8 +2768,39 @@ function Outil({ user, modeLocalInitial }) {
           }
         });
       }
+      let doublons = 0;
+      {
+        const avecCap = {};
+        rows.forEach((r, i) => {
+          if (r[10]) {
+            const k = cleJV(r);
+            if (k && avecCap[k] === void 0) avecCap[k] = i;
+          }
+        });
+        const aRetirer = /* @__PURE__ */ new Set();
+        rows.forEach((r, i) => {
+          if (r[10]) return;
+          const k = cleJV(r);
+          const j = k ? avecCap[k] : void 0;
+          if (j === void 0) return;
+          const c = rows[j];
+          if (!c[1] && r[1]) c[1] = r[1];
+          if (!c[6] && r[6]) {
+            c[6] = r[6];
+            c[7] = r[7];
+            c[8] = r[8];
+          }
+          aRetirer.add(i);
+        });
+        if (aRetirer.size) {
+          doublons = aRetirer.size;
+          const garde = rows.filter((_, i) => !aRetirer.has(i));
+          rows.length = 0;
+          rows.push(...garde);
+        }
+      }
       await ecrireLot("retours", projet, activite, { ...a.meta || {}, codes }, rows, { ...infos, ...periodeFus(rows) });
-      return bilanFus("réponse client", "réponses clients", ajout.length, deja, rows.length) + (completes ? ` ${pl(completes, "classement")} ${completes > 1 ? "repris" : "repris"} du fichier.` : "") + (nomsAjoutes ? ` Nom de l'agent ajouté sur ${pl(nomsAjoutes, "réponse")}.` : "") + (nonTrouves ? ` ${nonTrouves} réponse${nonTrouves > 1 ? "s" : ""} du contrôleur qualité non ${nonTrouves > 1 ? "retrouvées" : "retrouvée"} dans l'outil : importe d'abord le fichier satisfaction du mois concerné, puis réimporte ce fichier.` : "") + suffixe;
+      return bilanFus("réponse client", "réponses clients", ajout.length, deja, rows.length) + (completes ? ` ${pl(completes, "classement")} ${completes > 1 ? "repris" : "repris"} du fichier.` : "") + (nomsAjoutes ? ` Nom de l'agent ajouté sur ${pl(nomsAjoutes, "réponse")}.` : "") + (doublons ? ` ${doublons} doublon${doublons > 1 ? "s" : ""} (même réponse sans capsule) ${doublons > 1 ? "fusionnés" : "fusionné"}.` : "") + (nonTrouves ? ` ${nonTrouves} réponse${nonTrouves > 1 ? "s" : ""} du contrôleur qualité non ${nonTrouves > 1 ? "retrouvées" : "retrouvée"} dans l'outil : importe d'abord le fichier satisfaction du mois concerné, puis réimporte ce fichier.` : "") + suffixe;
     }
     if (a.type === "grille") {
       const anc = grilles.find((g) => !g.archive && g.projet === projet && g.activite === activite);
