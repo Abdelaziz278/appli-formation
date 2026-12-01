@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- GRC Pilot · version du 01/12/2026 (v19) -->
+<!-- GRC Pilot · version du 01/12/2026 (v20) -->
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
@@ -1022,7 +1022,7 @@ const lotsOrange = (sources, nomFichier, titre) => {
     }
     const num = c.num >= 0 ? txt(l, c.num).replace(/\D/g, "").replace(/^0+/, "") : "";
     const kv = cleVerbatim(v, txt(l, c.note));
-    let o = id && g.parId[id] || num.length >= 6 && g.parNum[num] || kv && g.parV[kv] || (!id && !num ? g.parId["§" + txt(l, c.date) + v] : null);
+    let o = id && g.parId[id] || num.length >= 6 && g.parNum[num] || enrichit && kv && g.parV[kv] || (!id && !num ? g.parId["§" + txt(l, c.date) + v] : null);
     if (!o) {
       o = enrichit ? { __seul: true } : {};
       g.objs.push(o);
@@ -2713,9 +2713,9 @@ function Outil({ user, modeLocalInitial }) {
           const l = parCle2[cleR([n[0], "", ...n.slice(2)])];
           if (l && l.length) i = l.shift();
         }
-        if (i === void 0 && (!n[10] || a.meta.source === "orange")) {
+        if (i === void 0 && a.meta.source === "orange") {
           const k = cleJV(n);
-          if (k && parJV[k] !== void 0 && (!n[10] || !rows[parJV[k]][10])) i = parJV[k];
+          if (k && parJV[k] !== void 0 && (!n[10] || !rows[parJV[k]][10]) && (n[10] || n[1])) i = parJV[k];
         }
         if (i === void 0) {
           rows.push(n);
@@ -2770,7 +2770,7 @@ function Outil({ user, modeLocalInitial }) {
         });
       }
       let doublons = 0;
-      {
+      if (a.meta.source === "orange") {
         const avecCap = {};
         rows.forEach((r, i) => {
           if (r[10]) {
