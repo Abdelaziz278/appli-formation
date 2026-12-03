@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- GRC Pilot · version du 03/12/2026 (v23) -->
+<!-- GRC Pilot · version du 03/12/2026 (v23b) -->
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
@@ -947,7 +947,7 @@ const REFERENTIEL_ORANGE = [
 ];
 const MARQUEURS_CONSEILLER = ["posture discours cc", "attitude du conseiller", "maitrise du sujet"];
 const REFERENTIEL_ROOLE_DEB = [
-  { code: "Accueil et attitude du conseiller", famille: "Conseiller", sous: ["Ton agressif ou désagréable", "Manque de considération", "Manque de professionnalisme"] },
+  { code: "Accueil et attitude du conseiller", famille: "Conseiller", sous: ["Ton agressif ou désagréable", "Manque de considération", "Manque de professionnalisme", "Insistance commerciale"] },
   { code: "Écoute et compréhension", famille: "Conseiller", sous: ["Demande mal comprise", "Client pas cru"] },
   { code: "Information erronée ou contradictoire", famille: "Conseiller", sous: ["Mauvaise information donnée", "Réponses différentes selon les interlocuteurs"] },
   { code: "Explication peu claire", famille: "Conseiller", sous: ["Explication floue ou incomplète", "Maîtrise de la langue"] },
@@ -956,22 +956,24 @@ const REFERENTIEL_ROOLE_DEB = [
   { code: "Franchise non remboursée", famille: "Garanties Roole", sous: ["Tiers non identifié", "Événement climatique (grêle, inondation)", "Remboursement en attente", "Conditions de remboursement mal comprises"] },
   { code: "Véhicule de remplacement", famille: "Garanties Roole", sous: ["Avance de frais demandée", "Gamme inadaptée", "Refus de prêt"] },
   { code: "Exclusion de garantie découverte", famille: "Garanties Roole", sous: ["Garantie annoncée à la vente non couverte", "Exclusion découverte au moment du besoin"] },
-  { code: "Intérêt du contrat", famille: "Garanties Roole", sous: ["Valeur perçue faible", "Volonté de résilier"] },
+  { code: "Intérêt du contrat", famille: "Garanties Roole", sous: ["Valeur perçue faible", "Volonté de résilier", "Contrat imposé à l'achat du véhicule"] },
   { code: "Prélèvement contesté", famille: "Paiement et contrat", sous: ["Prélèvement non informé ou non autorisé", "Double prélèvement", "Prélèvement après résiliation ou restitution"] },
   { code: "Renouvellement et tarif", famille: "Paiement et contrat", sous: ["Reconduction non informée", "Hausse de tarif", "Moyen de paiement"] },
   { code: "Connexion à l'application", famille: "Application et balise", sous: ["Code SMS non reçu ou erroné", "Compte bloqué ou non rattaché"] },
-  { code: "Activation de la balise", famille: "Application et balise", sous: ["Téléphone ou réseau incompatible", "Client peu à l'aise avec le numérique", "Géolocalisation mal comprise"] },
+  { code: "Activation de la balise", famille: "Application et balise", sous: ["Téléphone ou réseau incompatible", "Client peu à l'aise avec le numérique", "Géolocalisation mal comprise", "Balise non reçue", "Installation non finalisée", "Données de la balise contestées"] },
   { code: "Délais et traitement des dossiers", famille: "Process Roole", sous: ["Délai de remboursement", "Dossier tatillon"] },
-  { code: "Joignabilité", famille: "Process Roole", sous: ["Attente téléphonique", "Difficile de joindre le service"] },
+  { code: "Joignabilité", famille: "Process Roole", sous: ["Attente téléphonique", "Difficile de joindre le service", "Qualité de ligne, appel coupé"] },
   { code: "Assistance et dépannage", famille: "Process Roole", sous: ["Dépannage en retard ou non venu", "Rapatriement"] },
-  { code: "Hors périmètre de l'appel", famille: "Autre", sous: ["N'a pas contacté Roole", "Sollicitations trop fréquentes"] },
+  { code: "Hors périmètre de l'appel", famille: "Autre", sous: ["N'a pas contacté Roole", "Sollicitations trop fréquentes", "Remarque sur l'enquête"] },
   { code: "Non exploitable", famille: "Autre", sous: ["Verbatim vide ou sans information"] },
-  { code: "Erreur de notation", famille: "Pas de reproche", sous: ["Verbatim positif"] }
+  { code: "Erreur de notation", famille: "Pas de reproche", sous: ["Verbatim positif", "Pas encore d'expérience du service"] }
 ];
 const INDICES_ROOLE_DEB = [
   ["Hors périmètre de l'appel", "N'a pas contacté Roole", /pas contacte|jamais contacte|pas moi qui vous a contacte|n'ai pas contacte/],
   ["Hors périmètre de l'appel", "Sollicitations trop fréquentes", /appels telephoniques trop|trop frequents/],
   ["Erreur de notation", "Verbatim positif", /^(amabilite|continuez|merci|tres bien|parfait)|excellente prise en compte/],
+  ["Intérêt du contrat", "Contrat imposé à l'achat du véhicule", /impose|vente forcee|d'office|qui m'a abonne|oblige de prendre|pas choisi|obligation/],
+  ["Activation de la balise", "Balise non reçue", /(pas|jamais) recu (la |le |l')?(balise|boitier|badge|appareil)|toujours pas recu (la |le |l')?(balise|boitier|badge|appareil)/],
   ["Engagement non tenu", "Rappel promis non fait", /me rappeller|me rappellerait|me rappelle|attends toujours|j'attends que|attendons un appel|attends que quelqu/],
   ["Engagement non tenu", "Dossier non créé ou perdu", /pas de dossier|tout recommencer/],
   ["Accueil et attitude du conseiller", "Ton agressif ou désagréable", /desagreable|agressi|mal parle|mal recu|tres mal recu/],
@@ -1013,6 +1015,7 @@ const INDICES_ROOLE_DEB = [
   ["Délais et traitement des dossiers", "Dossier tatillon", /tatillon|attestation|cases du logiciel/],
   ["Intérêt du contrat", "Valeur perçue faible", /inutile|on paye|on paie|arnaque|aucune fiabilite|interet|on est pas assure|quelque chose qui ne nous permet|pas favorablement/],
   ["Intérêt du contrat", "Volonté de résilier", /resilierai|ne reprendrai|resiliation en cours|pas renouveler/],
+  ["Erreur de notation", "Pas encore d'expérience du service", /pas encore|trop recent|a voir a l.usage|pas eu besoin|aucun besoin|je debute|viens de souscrire/],
   ["Non exploitable", "Verbatim vide ou sans information", /^(non|ras|nul|service nul|je ne prefere pas|inutile)$/]
 ];
 const EXCLUS_ROOLE_DEB = { "Erreur de notation": /mais|pas |aucun|nul/ };
