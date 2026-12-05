@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- GRC Pilot · version du 05/12/2026 (v25) -->
+<!-- GRC Pilot · version du 05/12/2026 (v26) -->
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
@@ -7127,6 +7127,94 @@ function texteMailSuivi(p, etapes) {
   l.push("", "Bonne journée,");
   return l.join("\n");
 }
+function projetsPointHebdo(projets) {
+  const auj = aujourdhui();
+  const lundiDernier = ajoutJours(lundiTache(auj), -7);
+  const actifs = projets.filter((p) => ["Actif", "En pause"].includes(p.statut));
+  const termines = projets.filter((p) => p.statut === "Terminé" && (p.taches || []).some((t) => t.dateReelle && t.dateReelle >= lundiDernier));
+  return { actifs, termines, auj, fin7: ajoutJours(auj, 7), lundi: lundiTache(auj) >= auj ? lundiTache(auj) : ajoutJours(lundiTache(auj), 7) };
+}
+function contenuPointHebdo(projets) {
+  const { actifs, termines, auj, fin7 } = projetsPointHebdo(projets);
+  const jw = (/* @__PURE__ */ new Date(auj + "T12:00:00")).getDay();
+  const semaine = jw === 6 || jw === 0 ? ajoutJours(lundiTache(auj), 7) : lundiTache(auj);
+  const td = 'style="padding:6px 8px;border:1px solid #e5e7eb;font-size:13px"';
+  const blocs = actifs.map((p, i) => {
+    const et = etapesGantt(p);
+    const a = avancementProjet(p);
+    const enCours = et.find((e) => e.statut !== "Terminé");
+    const semaineT = (p.taches || []).filter((x) => tacheOuverteP(x) && x.echeance && x.echeance >= auj && x.echeance <= fin7).sort((x, y) => x.echeance.localeCompare(y.echeance));
+    const retards = (p.taches || []).filter(enRetardP);
+    const attente = (p.taches || []).filter((x) => x.statut === "En attente");
+    const bloq = et.filter((e) => e.blocage && e.statut !== "Terminé");
+    const img = et.some((e) => e.debut) ? dessinerGantt(p, et).toDataURL("image/png") : "";
+    return { p, et, a, enCours, semaineT, retards, attente, bloq, img, cid: `gantt${i + 1}` };
+  });
+  const ligneT = (x) => `${echapHtml(x.titre)} · ${fmtDate(x.echeance)}${estMoi(x.responsable) ? "" : ` · ${echapHtml(x.responsable)}`}`;
+  const html = (imgSrc) => `<div style="font-family:Arial,sans-serif;color:#1f2937;font-size:14px"><p>Bonjour,</p><p>Voici le point d'avancement de mes projets pour la semaine du ${fmtDate(semaine)}.</p>
+<p style="color:#4A1A6B;font-size:16px"><b>Vue d'ensemble</b></p>
+<table style="border-collapse:collapse"><tr style="background:#4A1A6B;color:#fff"><th ${td}>Projet</th><th ${td}>Périmètre</th><th ${td}>Avancement</th><th ${td}>Jalons</th><th ${td}>Météo</th><th ${td}>Retards</th></tr>
+${blocs.map((b) => `<tr><td ${td}><b>${echapHtml(b.p.nom)}</b></td><td ${td}>${echapHtml(perimetreProjet(b.p))}</td><td ${td}>${Math.round(b.a.taux * 100)} %</td><td ${td}>${b.a.jalonsFaits}/${b.a.jalons.length}</td><td ${td}>${echapHtml(b.p.meteo || "Dans les temps")}</td><td ${td}>${b.a.retard ? `<b style="color:#dc2626">${b.a.retard}</b>` : "0"}</td></tr>`).join("")}</table>
+${blocs.map((b, i) => `<p style="color:#4A1A6B;font-size:16px;margin-top:22px"><b>${i + 1}. ${echapHtml(b.p.nom)}</b></p>
+<p><b>Où on en est :</b> ${b.a.fait}/${b.a.n} tâches terminées (${Math.round(b.a.taux * 100)} %)${b.enCours ? `, étape en cours : <b>${echapHtml(b.enCours.s.nom)}</b>` : ""}${b.a.prochaine ? `. Prochaine échéance : ${echapHtml(b.a.prochaine.titre)} (${fmtDate(b.a.prochaine.echeance)})` : ""}.</p>
+${b.img ? `<p><img src="${imgSrc(b)}" alt="Diagramme de Gantt ${echapHtml(b.p.nom)}" width="720" style="max-width:100%;border:1px solid #e5e7eb"></p>` : ""}
+<p><b>Cette semaine :</b></p>${b.semaineT.length ? `<ul>${b.semaineT.map((x) => `<li>${ligneT(x)}${x.jalon ? " (jalon)" : ""}</li>`).join("")}</ul>` : "<p>Pas d’échéance cette semaine.</p>"}
+<p><b>Retards et blocages :</b></p>${b.retards.length || b.attente.length || b.bloq.length ? `<ul>${b.bloq.map((e) => `<li>⚠ ${echapHtml(e.s.nom)} : ${echapHtml(e.blocage)}</li>`).join("")}${b.retards.map((x) => `<li style="color:#dc2626">En retard : ${ligneT(x)}</li>`).join("")}${b.attente.filter((x) => !enRetardP(x)).map((x) => `<li>En attente : ${ligneT(x)}</li>`).join("")}</ul>` : "<p>Aucun.</p>"}`).join("")}
+${termines.length ? `<p style="color:#4A1A6B;font-size:16px;margin-top:22px"><b>Terminé depuis le dernier point</b></p><ul>${termines.map((p) => `<li>${echapHtml(p.nom)} : ${avancementProjet(p).fait}/${avancementProjet(p).n} tâches, projet clôturé.</li>`).join("")}</ul>` : ""}
+<p>Bonne journée,</p><p>Abdelaziz</p></div>`;
+  const texte = [
+    `Objet : Point hebdo projets – semaine du ${fmtDate(semaine).slice(0, 5)}`,
+    "",
+    "Bonjour,",
+    "",
+    `Voici le point d'avancement de mes projets pour la semaine du ${fmtDate(semaine)}.`,
+    "",
+    ...blocs.flatMap((b, i) => [`${i + 1}. ${b.p.nom} · ${Math.round(b.a.taux * 100)} % · jalons ${b.a.jalonsFaits}/${b.a.jalons.length} · ${b.p.meteo || "Dans les temps"}${b.a.retard ? ` · ${b.a.retard} en retard` : ""}`, ...b.semaineT.map((x) => `   - Cette semaine : ${x.titre} (${fmtDate(x.echeance)})`), ...b.retards.map((x) => `   - En retard : ${x.titre} (${fmtDate(x.echeance)})`), ""]),
+    "Bonne journée,",
+    "Abdelaziz"
+  ].join("\n");
+  return { blocs, html, texte, objet: `Point hebdo projets – semaine du ${fmtDate(semaine).slice(0, 5)}` };
+}
+function emlPointHebdo(c) {
+  const B = "grcpilot" + Date.now().toString(36);
+  const b64 = (s) => btoa(unescape(encodeURIComponent(s))).replace(/.{76}/g, "$&\r\n");
+  const parts = [
+    `X-Unsent: 1`,
+    `Subject: =?UTF-8?B?${btoa(unescape(encodeURIComponent(c.objet)))}?=`,
+    "MIME-Version: 1.0",
+    `Content-Type: multipart/related; boundary="${B}"`,
+    "",
+    `--${B}`,
+    "Content-Type: text/html; charset=UTF-8",
+    "Content-Transfer-Encoding: base64",
+    "",
+    b64(c.html((b) => `cid:${b.cid}`))
+  ];
+  c.blocs.filter((b) => b.img).forEach((b) => parts.push(`--${B}`, "Content-Type: image/png", "Content-Transfer-Encoding: base64", `Content-ID: <${b.cid}>`, `Content-Disposition: inline; filename="${b.cid}.png"`, "", b.img.split(",")[1].replace(/.{76}/g, "$&\r\n")));
+  parts.push(`--${B}--`, "");
+  return parts.join("\r\n");
+}
+async function copierPointHebdo(projets) {
+  const c = contenuPointHebdo(projets);
+  if (!c.blocs.length) return avertir("Aucun projet en cours.");
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([c.html((b) => b.img)], { type: "text/html" }), "text/plain": new Blob([c.texte], { type: "text/plain" }) })]);
+    avertir("Mail du point hebdo copié avec un Gantt par projet : colle-le dans Outlook. Si les images n'apparaissent pas, utilise « Brouillon Outlook (.eml) ».");
+  } catch (e) {
+    avertir("Copie impossible dans ce navigateur : utilise « Brouillon Outlook (.eml) ».");
+  }
+}
+function telechargerPointHebdo(projets) {
+  const c = contenuPointHebdo(projets);
+  if (!c.blocs.length) return avertir("Aucun projet en cours.");
+  const l = document.createElement("a");
+  l.href = URL.createObjectURL(new Blob([emlPointHebdo(c)], { type: "message/rfc822" }));
+  l.download = `Point_hebdo_projets_${aujourdhui()}.eml`;
+  document.body.appendChild(l);
+  l.click();
+  l.remove();
+  avertir("Brouillon téléchargé : ouvre le fichier .eml, il s’ouvre dans Outlook avec les Gantt ; ajoute le destinataire et envoie.");
+}
 function GanttProjet({ p, onOuvrir, maj, peutEditer, equipe }) {
   const [ouvertes, setOuvertes] = useState({});
   const auj = aujourdhui();
@@ -7401,7 +7489,7 @@ function VueMesProjets({ ctx }) {
     avertir("Projets mis à jour.");
   };
   const L = projets.filter((x) => filtre === "tous" || (filtre === "encours" ? ["Actif", "En pause"].includes(x.statut) : ["Terminé", "Annulé"].includes(x.statut)));
-  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "actions", style: { marginBottom: 14, alignItems: "center" } }, peutEditer && /* @__PURE__ */ React.createElement("button", { className: "btn primaire", onClick: () => setCreation(true) }, /* @__PURE__ */ React.createElement(Icone, { nom: "plus", taille: 15 }), " Nouveau projet"), /* @__PURE__ */ React.createElement("div", { className: "seg", style: { marginLeft: "auto" } }, [["encours", "En cours"], ["termines", "Terminés"], ["tous", "Tous"]].map(([k, lib]) => /* @__PURE__ */ React.createElement("button", { key: k, className: filtre === k ? "on" : "", onClick: () => setFiltre(k) }, lib)))), peutEditer && manquants.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "bandeau info", style: { marginBottom: 14 } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1 } }, /* @__PURE__ */ React.createElement("b", null, "Actions en projet :"), " ", aFaire.some((a) => !a.ex) ? "ajoute" : "mets à jour", " ", aFaire.map((a) => a.lib).join(", "), " dans tes projets, avec les phases, les échéances et les indicateurs déjà préparés."), /* @__PURE__ */ React.createElement("button", { className: "btn primaire", onClick: appliquerActions }, aFaire.some((a) => a.ex) ? "Mettre à jour" : "Ajouter", " (", aFaire.length, ")")), !L.length ? /* @__PURE__ */ React.createElement(Vide, null, projets.length ? "Aucun projet dans ce filtre." : "Aucun projet pour l'instant. Chaque action déclenchée sur une activité se suit ici en projet : le modèle « Action sur une activité » prépare les phases et les échéances.") : /* @__PURE__ */ React.createElement("div", { className: "projets-grille" }, L.map((x) => {
+  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "actions", style: { marginBottom: 14, alignItems: "center" } }, peutEditer && /* @__PURE__ */ React.createElement("button", { className: "btn primaire", onClick: () => setCreation(true) }, /* @__PURE__ */ React.createElement(Icone, { nom: "plus", taille: 15 }), " Nouveau projet"), projets.some((x) => ["Actif", "En pause"].includes(x.statut)) && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => copierPointHebdo(projets), title: "Un mail avec la vue d'ensemble et le Gantt de chaque projet" }, "Mail du point hebdo"), /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => telechargerPointHebdo(projets), title: "Brouillon Outlook avec les Gantt en images" }, "Brouillon Outlook (.eml)")), /* @__PURE__ */ React.createElement("div", { className: "seg", style: { marginLeft: "auto" } }, [["encours", "En cours"], ["termines", "Terminés"], ["tous", "Tous"]].map(([k, lib]) => /* @__PURE__ */ React.createElement("button", { key: k, className: filtre === k ? "on" : "", onClick: () => setFiltre(k) }, lib)))), peutEditer && manquants.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "bandeau info", style: { marginBottom: 14 } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1 } }, /* @__PURE__ */ React.createElement("b", null, "Actions en projet :"), " ", aFaire.some((a) => !a.ex) ? "ajoute" : "mets à jour", " ", aFaire.map((a) => a.lib).join(", "), " dans tes projets, avec les phases, les échéances et les indicateurs déjà préparés."), /* @__PURE__ */ React.createElement("button", { className: "btn primaire", onClick: appliquerActions }, aFaire.some((a) => a.ex) ? "Mettre à jour" : "Ajouter", " (", aFaire.length, ")")), !L.length ? /* @__PURE__ */ React.createElement(Vide, null, projets.length ? "Aucun projet dans ce filtre." : "Aucun projet pour l'instant. Chaque action déclenchée sur une activité se suit ici en projet : le modèle « Action sur une activité » prépare les phases et les échéances.") : /* @__PURE__ */ React.createElement("div", { className: "projets-grille" }, L.map((x) => {
     const a = avancementProjet(x);
     return /* @__PURE__ */ React.createElement("button", { key: x.id, className: "carte projet-carte", onClick: () => setProjetOuvert({ id: x.id }) }, /* @__PURE__ */ React.createElement("div", { className: "actions", style: { alignItems: "baseline" } }, /* @__PURE__ */ React.createElement("b", { className: "projet-nom" }, x.nom), x.statut !== "Actif" && /* @__PURE__ */ React.createElement(Badge, { s: x.statut === "Terminé" ? "Réalisé" : x.statut }), /* @__PURE__ */ React.createElement("span", { className: `meteo m${METEO_PROJET.indexOf(x.meteo || "Dans les temps")}`, style: { marginLeft: "auto" } }, x.meteo || "Dans les temps")), /* @__PURE__ */ React.createElement("div", { className: "petit" }, perimetreProjet(x), x.fin ? ` · fin prévue le ${fmtDate(x.fin)}` : ""), /* @__PURE__ */ React.createElement("div", { className: "barre-fond", style: { margin: "10px 0 6px" } }, /* @__PURE__ */ React.createElement("i", { style: { width: `${Math.round(a.taux * 100)}%`, background: "var(--violet)" } }), /* @__PURE__ */ React.createElement("span", null, Math.round(a.taux * 100), " %")), /* @__PURE__ */ React.createElement("div", { className: "petit" }, a.fait, "/", a.n, " tâches", a.jalons.length ? ` · jalons ${a.jalonsFaits}/${a.jalons.length}` : "", a.retard ? /* @__PURE__ */ React.createElement(React.Fragment, null, " · ", /* @__PURE__ */ React.createElement("b", { className: "t-retard" }, a.retard, " en retard")) : ""), a.prochaine && /* @__PURE__ */ React.createElement("div", { className: "petit", style: { marginTop: 4 } }, "Prochaine : ", a.prochaine.titre, " · ", fmtDate(a.prochaine.echeance)));
   })), creation && /* @__PURE__ */ React.createElement(FormProjet, { ctx, projet: {}, onFermer: () => setCreation(false), onEnregistrer: (e) => {
