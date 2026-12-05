@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- GRC Pilot · version du 03/12/2026 (v23b) -->
+<!-- GRC Pilot · version du 05/12/2026 (v25) -->
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
@@ -6600,31 +6600,186 @@ const MODELE_QMA_CONF = {
     { nom: "Taux de conformité des ventes", unite: "%", cible: "", sens: "haut" }
   ]
 };
-const MODELES_PROJET = { qmaconf: MODELE_QMA_CONF, vierge: { lib: "Projet vierge", sections: [{ nom: "À faire", taches: [] }], indicateurs: [], equipe: ["Moi"] }, qma: { ...MODELE_QMA, equipe: EQUIPE_QMA } };
+const EQUIPE_ACTION_ORANGE = ["Moi", "Chef de plateau", "Manager", "Responsable qualité", "Direction"];
+const MODELE_ACTION_FIBRE = {
+  lib: "Action insatisfaction Orange Fibre (Fast Track GRC)",
+  version: 2,
+  statut: "Terminé",
+  projet: "Orange",
+  activite: "Fibre",
+  debut: "2026-10-19",
+  equipe: EQUIPE_ACTION_ORANGE,
+  description: "Plan d'action Fast Track GRC sur l'insatisfaction des clients Fibre (appel sortant), pris en charge le 19/10/2026. Trois axes issus des verbatims : gestion du refus et qualité de la conclusion, écoute et adaptation du discours, confiance et respect des engagements. Leviers : écoutes et coachings de proximité, atelier collectif « Et si vous étiez à la place du client ? », point groupe avec les 5 réflexes, suivi post-formation (écoutes, débriefs, bonnes pratiques et verbatims positifs). Après clôture, le suivi passe au management.",
+  objectif: "Faire baisser le taux d'insatisfaction Fibre (note 1 à 3) : -3 points fin novembre (environ 7,8 %), puis tendre vers 5 % mi-décembre.",
+  sections: [
+    { nom: "Diagnostic", taches: [
+      ["Analyser les verbatims des clients insatisfaits Fibre", 0, false, "Moi", true],
+      ["Proposer le plan d'action Fast Track GRC (3 axes, leviers, paliers)", 0, true, "Moi", true]
+    ] },
+    { nom: "Formation et coaching", taches: [
+      ["Écoutes et coachings de proximité sur appels réels, feedbacks ciblés", 1, false, "Moi", true],
+      ["Atelier collectif « Et si vous étiez à la place du client ? »", 2, true, "Moi", true],
+      ["Point groupe : évolution, objectifs de novembre et 5 réflexes", 11, true, "Moi", true]
+    ] },
+    { nom: "Suivi post-formation", taches: [
+      ["Écoutes après l’atelier et débrief individuel après chaque écoute", 35, false, "Moi", true],
+      ["Partager les bonnes pratiques et les verbatims positifs des clients", 35, false, "Moi", true],
+      ["Point hebdomadaire de l'insatisfaction Fibre aux parties prenantes", 42, false, "Moi", true],
+      ["Palier fin novembre : -3 points (environ 7,8 %)", 42, true, "Moi", true]
+    ] },
+    { nom: "Clôture et passation", taches: [
+      ["Bilan avant / après (taux, causes, verbatims)", 42, false, "Moi", true],
+      ["Envoyer le mail de clôture (chef de plateau, direction et managers en copie)", 43, true, "Moi", true],
+      ["Passer le suivi au management : repères hebdomadaires et mensuels", 43, false, "Moi", true],
+      ["Palier mi-décembre (tendre vers 5 %) : atteint dès novembre, suivi par le management", 43, true, "Moi", true]
+    ] }
+  ],
+  indicateurs: [
+    { nom: "Taux d'insatisfaction Fibre (note 1 à 3)", unite: "%", cible: 5, sens: "bas", mesures: [
+      { date: "2026-10-18", valeur: 11, note: "Avant la prise en charge (01-18/10) · 10 sur 91" },
+      { date: "2026-11-30", valeur: 4.2, note: "Novembre · 7 sur 167" }
+    ] },
+    { nom: "Clients qui donnent 5/5", unite: "%", cible: "", sens: "haut", mesures: [
+      { date: "2026-10-18", valeur: 79, note: "Avant (01-18/10)" },
+      { date: "2026-11-30", valeur: 87, note: "Novembre" }
+    ] },
+    { nom: "Insatisfaits classés « posture du conseiller »", unite: "clients", cible: 0, sens: "bas", mesures: [
+      { date: "2026-10-18", valeur: 3, note: "Avant (01-18/10) · 3 sur 10" },
+      { date: "2026-11-30", valeur: 0, note: "Novembre · 0 sur 7" }
+    ] }
+  ],
+  points: [
+    { date: "2026-10-19", texte: "Prise en charge du sujet ; plan Fast Track GRC proposé." },
+    { date: "2026-12-01", texte: "Action clôturée : objectifs atteints (4,2 % en novembre, cible 5 %). Mail de clôture envoyé fin novembre / début décembre ; le suivi passe au management." }
+  ]
+};
+const MODELE_ACTION_CROSS = {
+  lib: "Action insatisfaction Orange Cross (Fast Track GRC)",
+  version: 2,
+  projet: "Orange",
+  activite: "Cross",
+  equipe: EQUIPE_ACTION_ORANGE,
+  description: "Plan d'action Fast Track GRC sur l'insatisfaction des clients Cross (activité Mobile dans les fichiers de satisfaction Orange), sur le modèle de l'action Fibre : diagnostic des verbatims, écoutes et coachings de proximité, atelier collectif, point groupe, suivi post-formation, clôture et passation au management.",
+  objectif: "Faire baisser le taux d'insatisfaction Cross (note 1 à 3) ; paliers à fixer après le diagnostic.",
+  sections: [
+    { nom: "Diagnostic", taches: [
+      ["Analyser les verbatims des clients insatisfaits Cross (causes, part du conseiller)", 3, false, "Moi", "En cours"],
+      ["Fixer les axes de travail et les paliers", 5],
+      ["Proposer le plan d'action au chef de plateau", 7, true]
+    ] },
+    { nom: "Formation et coaching", taches: [
+      ["Écoutes et coachings de proximité sur appels réels, feedbacks ciblés", 14],
+      ["Atelier collectif à partir des verbatims Cross", 14, true],
+      ["Point groupe : évolution, objectifs et réflexes", 21, true]
+    ] },
+    { nom: "Suivi post-formation", taches: [
+      ["Écoutes après l’atelier et débrief individuel après chaque écoute", 35],
+      ["Partager les bonnes pratiques et les verbatims positifs des clients", 35],
+      ["Point hebdomadaire de l'insatisfaction Cross aux parties prenantes", 42],
+      ["Premier palier atteint", 42, true]
+    ] },
+    { nom: "Clôture et passation", taches: [
+      ["Bilan avant / après (taux, causes, verbatims)", 50],
+      ["Mail de clôture aux parties prenantes", 52, true],
+      ["Passer le suivi au management", 56, false, "Chef de plateau"]
+    ] }
+  ],
+  indicateurs: [
+    { nom: "Taux d'insatisfaction Cross (note 1 à 3)", unite: "%", cible: "", sens: "bas", mesures: [
+      { date: "2026-11-30", valeur: 6.2, note: "Novembre · 373 réponses" }
+    ] },
+    { nom: "Insatisfaits classés « posture du conseiller »", unite: "clients", cible: "", sens: "bas", mesures: [] }
+  ]
+};
+const MODELE_ACTION_DEB = {
+  lib: "Action GRC Roole Débordement",
+  version: 2,
+  projet: "Roole",
+  activite: "Débordement",
+  debut: "2026-09-01",
+  equipe: ["Moi", "Manager", "Responsable qualité"],
+  description: "Action GRC sur l'activité Débordement de Roole, lancée en septembre 2026. Priorité actuelle : les 7 agents qui ont suivi l'atelier (écoutes avant formation, atelier, actions post-formation). Ensuite : élargissement aux autres agents et suivi de l'insatisfaction (satisfaction conseiller).",
+  objectif: "Faire progresser les 7 agents prioritaires sur les items GRC travaillés en atelier et faire baisser l'insatisfaction Débordement (clients peu ou pas du tout satisfaits du conseiller).",
+  sections: [
+    { nom: "Diagnostic", taches: [
+      ["Analyser la satisfaction conseiller et les verbatims Débordement", 7, false, "Moi", true],
+      ["Écoutes avant formation des 7 agents prioritaires", 21, false, "Moi", true],
+      ["Identifier les items GRC à travailler en priorité", 25, true, "Moi", true]
+    ] },
+    { nom: "Atelier (7 agents prioritaires)", taches: [
+      ["Concevoir l'atelier à partir des écoutes et des verbatims", 30, false, "Moi", true],
+      ["Animer l’atelier avec les 7 agents", 35, true, "Moi", true]
+    ] },
+    { nom: "Post-formation (7 agents)", taches: [
+      ["Écoutes post-formation des 7 agents et débrief individuel après chaque écoute", 100, false, "Moi", "En cours"],
+      ["Comparer les écoutes avant / après formation par agent", 107],
+      ["Partager les bonnes pratiques et les verbatims positifs des clients", 107],
+      ["Bilan des 7 agents prioritaires", 112, true]
+    ] },
+    { nom: "Élargissement et suivi", taches: [
+      ["Choisir les prochains agents prioritaires (insatisfaction, écoutes)", 115],
+      ["Déployer les capsules e-learning Débordement", 130],
+      ["Suivre l'insatisfaction Débordement chaque mois (causes classées)", 130],
+      ["Bilan de l’action et passation au management", 150, true]
+    ] }
+  ],
+  indicateurs: [
+    { nom: "Insatisfaction Débordement (peu ou pas du tout satisfaits du conseiller)", unite: "%", cible: "", sens: "bas", mesures: [
+      { date: "2026-06-30", valeur: 7.7, note: "Juin · 79 sur 1022" },
+      { date: "2026-07-31", valeur: 9.4, note: "Juillet · 96 sur 1018" },
+      { date: "2026-08-31", valeur: 12.3, note: "Août · 124 sur 1011" },
+      { date: "2026-10-31", valeur: 9.2, note: "Octobre · 142 sur 1538" }
+    ] },
+    { nom: "Part des insatisfaits mettant en cause le conseiller", unite: "%", cible: "", sens: "bas", mesures: [
+      { date: "2026-10-31", valeur: 30, note: "Octobre · 35 sur 116 insatisfaits avec verbatim" }
+    ] },
+    { nom: "Note GRC moyenne des 7 agents en écoute", unite: "%", cible: "", sens: "haut", mesures: [] }
+  ]
+};
+const MODELE_ACTION = {
+  lib: "Action sur une activité (modèle standard)",
+  equipe: ["Moi", "Chef de plateau", "Manager", "Responsable qualité"],
+  description: "Action déclenchée sur une activité, suivie en projet par phases : diagnostic, formation et coaching, post-formation, clôture et passation au management.",
+  objectif: "Indicateur visé, valeur de départ, cible et paliers.",
+  sections: [
+    { nom: "Diagnostic", taches: [["Analyser les verbatims et les indicateurs de l’activité", 3], ["Écoutes avant formation des agents concernés", 7], ["Fixer les axes, la cible et les paliers", 8], ["Proposer le plan d'action", 10, true]] },
+    { nom: "Formation et coaching", taches: [["Écoutes et coachings de proximité, feedbacks ciblés", 17], ["Atelier collectif", 17, true], ["Point groupe : évolution et objectifs", 24, true]] },
+    { nom: "Post-formation", taches: [["Écoutes post-formation et débrief individuel", 38], ["Partager les bonnes pratiques et les verbatims positifs", 38], ["Point hebdomadaire aux parties prenantes", 45], ["Palier intermédiaire", 45, true]] },
+    { nom: "Clôture et passation", taches: [["Bilan avant / après", 52], ["Mail de clôture", 54, true], ["Passer le suivi au management", 56]] }
+  ],
+  indicateurs: [{ nom: "Indicateur principal de l'action", unite: "%", cible: "", sens: "bas" }]
+};
+const MODELES_PROJET = { action: MODELE_ACTION, qmaconf: MODELE_QMA_CONF, fibre: MODELE_ACTION_FIBRE, cross: MODELE_ACTION_CROSS, deb: MODELE_ACTION_DEB, vierge: { lib: "Projet vierge", sections: [{ nom: "À faire", taches: [] }], indicateurs: [], equipe: ["Moi"] }, qma: { ...MODELE_QMA, equipe: EQUIPE_QMA } };
 function creerDepuisModele(cle, base) {
   const m = MODELES_PROJET[cle] || MODELES_PROJET.vierge;
-  const debut = base.debut || aujourdhui();
+  const debut = base.debut || m.debut || aujourdhui();
   const sections = m.sections.map((s) => ({ id: idP("s"), nom: s.nom, taches: s.taches }));
-  const taches = sections.flatMap((s) => s.taches.map(([titre, j, jalon, resp]) => ({ id: idP("t"), titre, sectionId: s.id, responsable: resp || "Moi", echeance: ajoutJours(debut, j), priorite: "Normale", statut: "À faire", jalon: !!jalon, description: "", sousTaches: [], commentaires: [], lien: "", dateReelle: "" })));
+  const taches = sections.flatMap((s) => s.taches.map(([titre, j, jalon, resp, fait]) => {
+    const ech = ajoutJours(debut, j);
+    const st = fait === true ? "Terminé" : typeof fait === "string" ? fait : "À faire";
+    return { id: idP("t"), titre, sectionId: s.id, responsable: resp || "Moi", echeance: ech, priorite: "Normale", statut: st, jalon: !!jalon, description: "", sousTaches: [], commentaires: [], lien: "", dateReelle: st === "Terminé" ? ech : "" };
+  }));
   const fin = base.fin || (taches.length ? taches.map((t) => t.echeance).sort().pop() : "");
   return {
     id: idP("p"),
-    nom: base.nom,
+    modele: cle,
+    modeleVersion: m.version || 1,
+    nom: base.nom || m.lib,
     description: base.description || m.description || "",
     objectif: base.objectif || m.objectif || "",
-    projet: base.projet || "",
-    activite: base.activite || "",
+    projet: base.projet || m.projet || "",
+    activite: base.activite || m.activite || "",
     commanditaire: base.commanditaire || "",
     debut,
     fin,
-    statut: "Actif",
+    statut: m.statut || "Actif",
     meteo: "Dans les temps",
     creeLe: aujourdhui(),
     sections: sections.map(({ id, nom }) => ({ id, nom })),
     taches,
     equipe: base.equipe && base.equipe.length ? [.../* @__PURE__ */ new Set(["Moi", ...base.equipe])] : m.equipe || ["Moi"],
-    indicateurs: (m.indicateurs || []).map((i) => ({ ...i, id: idP("i"), mesures: [] })),
-    points: []
+    indicateurs: (m.indicateurs || []).map((i) => ({ ...i, id: idP("i"), mesures: [...i.mesures || []] })),
+    points: [...m.points || []]
   };
 }
 function tachesDeProjets(ctx) {
@@ -6700,7 +6855,7 @@ function texteAvancement(p) {
 function FormProjet({ ctx, projet, onFermer, onEnregistrer }) {
   const neuf = !projet.id;
   const [eq, setEq] = useState("");
-  const [e, setE] = useState({ nom: "", description: "", objectif: "", projet: "", activite: "", commanditaire: "", debut: aujourdhui(), fin: "", statut: "Actif", meteo: "Dans les temps", modele: "qmaconf", ...projet, equipe: projet.equipe || EQUIPE_CONF });
+  const [e, setE] = useState({ nom: "", description: "", objectif: "", projet: "", activite: "", commanditaire: "", debut: aujourdhui(), fin: "", statut: "Actif", meteo: "Dans les temps", modele: "action", ...projet, equipe: projet.equipe || MODELE_ACTION.equipe });
   const m = (k, v) => setE((x) => ({ ...x, [k]: v }));
   const perimetres = [...ctx.projets.flatMap((p) => [`${p}|`, ...ctx.activitesDe(p).map((a) => `${p}|${a}`)])];
   const valider = () => {
@@ -7227,8 +7382,26 @@ function VueMesProjets({ ctx }) {
     ecrire(projets.filter((x) => x.id !== id));
     setProjetOuvert(null);
   } });
+  const ACTIONS = [["fibre", "Orange", "Fibre", "l’action Fibre (clôturée)"], ["cross", "Orange", "Cross", "l’action Cross"], ["deb", "Roole", "Débordement", "l’action Débordement"]];
+  const existant = (k, pr, ac) => projets.find((x) => x.modele === k || !x.modele && x.projet === pr && x.activite === ac && /insatisf|action/i.test(x.nom || ""));
+  const aFaire = ACTIONS.map(([k, pr, ac, lib]) => ({ k, lib, ex: existant(k, pr, ac) })).filter((a) => !a.ex || a.ex.modele === a.k && (a.ex.modeleVersion || 1) < (MODELES_PROJET[a.k].version || 1));
+  const manquants = aFaire;
+  const appliquerActions = () => {
+    const maj = aFaire.filter((a) => a.ex);
+    if (maj.length && !confirm(`Mettre à jour ${maj.map((a) => a.lib).join(", ")} ? Le projet est recréé avec les informations à jour ; tes modifications faites dans ce projet seront remplacées.`)) return;
+    let liste = [...projets];
+    aFaire.forEach((a) => {
+      const np = creerDepuisModele(a.k, {});
+      if (a.ex) {
+        np.id = a.ex.id;
+        liste = liste.map((x) => x.id === a.ex.id ? np : x);
+      } else liste.push(np);
+    });
+    ecrire(liste);
+    avertir("Projets mis à jour.");
+  };
   const L = projets.filter((x) => filtre === "tous" || (filtre === "encours" ? ["Actif", "En pause"].includes(x.statut) : ["Terminé", "Annulé"].includes(x.statut)));
-  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "actions", style: { marginBottom: 14, alignItems: "center" } }, peutEditer && /* @__PURE__ */ React.createElement("button", { className: "btn primaire", onClick: () => setCreation(true) }, /* @__PURE__ */ React.createElement(Icone, { nom: "plus", taille: 15 }), " Nouveau projet"), /* @__PURE__ */ React.createElement("div", { className: "seg", style: { marginLeft: "auto" } }, [["encours", "En cours"], ["termines", "Terminés"], ["tous", "Tous"]].map(([k, lib]) => /* @__PURE__ */ React.createElement("button", { key: k, className: filtre === k ? "on" : "", onClick: () => setFiltre(k) }, lib)))), !L.length ? /* @__PURE__ */ React.createElement(Vide, null, projets.length ? "Aucun projet dans ce filtre." : "Aucun projet pour l'instant. Crée ton premier projet : le modèle « Déploiement d'un outil qualité (QMA) » prépare les étapes et les tâches.") : /* @__PURE__ */ React.createElement("div", { className: "projets-grille" }, L.map((x) => {
+  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "actions", style: { marginBottom: 14, alignItems: "center" } }, peutEditer && /* @__PURE__ */ React.createElement("button", { className: "btn primaire", onClick: () => setCreation(true) }, /* @__PURE__ */ React.createElement(Icone, { nom: "plus", taille: 15 }), " Nouveau projet"), /* @__PURE__ */ React.createElement("div", { className: "seg", style: { marginLeft: "auto" } }, [["encours", "En cours"], ["termines", "Terminés"], ["tous", "Tous"]].map(([k, lib]) => /* @__PURE__ */ React.createElement("button", { key: k, className: filtre === k ? "on" : "", onClick: () => setFiltre(k) }, lib)))), peutEditer && manquants.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "bandeau info", style: { marginBottom: 14 } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1 } }, /* @__PURE__ */ React.createElement("b", null, "Actions en projet :"), " ", aFaire.some((a) => !a.ex) ? "ajoute" : "mets à jour", " ", aFaire.map((a) => a.lib).join(", "), " dans tes projets, avec les phases, les échéances et les indicateurs déjà préparés."), /* @__PURE__ */ React.createElement("button", { className: "btn primaire", onClick: appliquerActions }, aFaire.some((a) => a.ex) ? "Mettre à jour" : "Ajouter", " (", aFaire.length, ")")), !L.length ? /* @__PURE__ */ React.createElement(Vide, null, projets.length ? "Aucun projet dans ce filtre." : "Aucun projet pour l'instant. Chaque action déclenchée sur une activité se suit ici en projet : le modèle « Action sur une activité » prépare les phases et les échéances.") : /* @__PURE__ */ React.createElement("div", { className: "projets-grille" }, L.map((x) => {
     const a = avancementProjet(x);
     return /* @__PURE__ */ React.createElement("button", { key: x.id, className: "carte projet-carte", onClick: () => setProjetOuvert({ id: x.id }) }, /* @__PURE__ */ React.createElement("div", { className: "actions", style: { alignItems: "baseline" } }, /* @__PURE__ */ React.createElement("b", { className: "projet-nom" }, x.nom), x.statut !== "Actif" && /* @__PURE__ */ React.createElement(Badge, { s: x.statut === "Terminé" ? "Réalisé" : x.statut }), /* @__PURE__ */ React.createElement("span", { className: `meteo m${METEO_PROJET.indexOf(x.meteo || "Dans les temps")}`, style: { marginLeft: "auto" } }, x.meteo || "Dans les temps")), /* @__PURE__ */ React.createElement("div", { className: "petit" }, perimetreProjet(x), x.fin ? ` · fin prévue le ${fmtDate(x.fin)}` : ""), /* @__PURE__ */ React.createElement("div", { className: "barre-fond", style: { margin: "10px 0 6px" } }, /* @__PURE__ */ React.createElement("i", { style: { width: `${Math.round(a.taux * 100)}%`, background: "var(--violet)" } }), /* @__PURE__ */ React.createElement("span", null, Math.round(a.taux * 100), " %")), /* @__PURE__ */ React.createElement("div", { className: "petit" }, a.fait, "/", a.n, " tâches", a.jalons.length ? ` · jalons ${a.jalonsFaits}/${a.jalons.length}` : "", a.retard ? /* @__PURE__ */ React.createElement(React.Fragment, null, " · ", /* @__PURE__ */ React.createElement("b", { className: "t-retard" }, a.retard, " en retard")) : ""), a.prochaine && /* @__PURE__ */ React.createElement("div", { className: "petit", style: { marginTop: 4 } }, "Prochaine : ", a.prochaine.titre, " · ", fmtDate(a.prochaine.echeance)));
   })), creation && /* @__PURE__ */ React.createElement(FormProjet, { ctx, projet: {}, onFermer: () => setCreation(false), onEnregistrer: (e) => {
