@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- GRC Pilot · version du 05/12/2026 (v26) -->
+<!-- GRC Pilot · version du 07/12/2026 (v27) : tableau de bord des projets avec roues d'avancement -->
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
@@ -395,6 +395,25 @@ tr.a-faire td { background: #fcfcfe; color: var(--encre-2); }
 @media print { body.imprime-bilan .onglets, body.imprime-bilan .barre-haut, body.imprime-bilan .entete { display: none !important; } }
 /* ---------- Mes projets ---------- */
 .projets-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+/* ---------- Tableau de bord des projets (roues d'avancement) ---------- */
+.tdb-projets { margin-bottom: 18px; }
+.tdb-projets h3 { margin: 0 0 12px; font-size: 15px; }
+.tdb-haut { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin-bottom: 14px; }
+.tdb-global { display: flex; align-items: center; gap: 12px; padding-right: 18px; border-right: 1px solid var(--bord); }
+.tdb-global .lib { font-size: 12px; color: var(--encre-2); font-weight: 600; }
+.tdb-global .det { font-size: 12px; color: var(--encre-3); }
+.tdb-chiffres { display: flex; flex-wrap: wrap; gap: 10px; flex: 1; }
+.tdb-chiffre { background: #f8f7fb; border-radius: 12px; padding: 8px 14px; min-width: 120px; }
+.tdb-chiffre b { display: block; font-size: 20px; }
+.tdb-chiffre span { font-size: 11.5px; color: var(--encre-2); }
+.tdb-chiffre.alerte b { color: var(--critique); }
+.tdb-roues { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.tdb-roue { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 12px 10px; border: 1px solid var(--bord); border-radius: 14px; background: var(--carte); cursor: pointer; font: inherit; color: inherit; }
+.tdb-roue:hover { border-color: var(--violet); box-shadow: 0 6px 18px rgba(42,15,61,.08); }
+.tdb-roue .nom { font-weight: 700; font-size: 12.5px; line-height: 1.3; }
+.tdb-roue .det { font-size: 11.5px; color: var(--encre-3); }
+.roue-txt { font-weight: 800; fill: var(--encre, #1f1235); }
+.roue-sous { fill: var(--encre-3, #94a3b8); font-weight: 600; }
 .projet-carte { text-align: left; cursor: pointer; font: inherit; color: inherit; border: 1px solid var(--bord); width: 100%; }
 .projet-carte:hover { border-color: var(--violet); box-shadow: 0 6px 18px rgba(42,15,61,.08); }
 .projet-nom { font-size: 16px; color: var(--violet); }
@@ -7452,6 +7471,34 @@ function PageProjet({ ctx, p, majProjet, supprimerProjet, retour, tacheInitiale 
     if (confirm(`Supprimer définitivement le projet « ${p.nom} » et toutes ses tâches ? (Pense à faire une sauvegarde avant.)`)) supprimerProjet(p.id);
   } }, "Supprimer le projet")));
 }
+function RoueAvancement({ taux, taille = 96, couleur = "var(--violet)", sous }) {
+  const ep = Math.max(8, Math.round(taille / 9));
+  const r = (taille - ep) / 2;
+  const c = 2 * Math.PI * r;
+  const pct = Math.round(Math.max(0, Math.min(1, taux || 0)) * 100);
+  return /* @__PURE__ */ React.createElement("svg", { width: taille, height: taille, viewBox: `0 0 ${taille} ${taille}`, role: "img", "aria-label": `Avancement ${pct} %` }, /* @__PURE__ */ React.createElement("circle", { cx: taille / 2, cy: taille / 2, r, fill: "none", stroke: "#ece8f3", strokeWidth: ep }), /* @__PURE__ */ React.createElement("circle", { cx: taille / 2, cy: taille / 2, r, fill: "none", stroke: couleur, strokeWidth: ep, strokeLinecap: pct > 0 ? "round" : "butt", strokeDasharray: `${c * pct / 100} ${c}`, transform: `rotate(-90 ${taille / 2} ${taille / 2})` }), /* @__PURE__ */ React.createElement("text", { x: "50%", y: sous ? "47%" : "50%", textAnchor: "middle", dominantBaseline: "middle", className: "roue-txt", style: { fontSize: Math.round(taille / 4.6) } }, pct, "%"), sous && /* @__PURE__ */ React.createElement("text", { x: "50%", y: "66%", textAnchor: "middle", dominantBaseline: "middle", className: "roue-sous", style: { fontSize: Math.round(taille / 9.5) } }, sous));
+}
+function couleurRoue(x, a) {
+  if (x.statut === "Terminé" || a.n && a.fait === a.n) return "#16a34a";
+  if (x.meteo === "En difficulté") return "var(--critique)";
+  if (x.meteo === "À surveiller" || a.retard) return "var(--alerte)";
+  return "var(--violet)";
+}
+function TableauBordProjets({ liste, onOuvrir }) {
+  const auj = aujourdhui();
+  const d7 = /* @__PURE__ */ new Date();
+  d7.setDate(d7.getDate() + 7);
+  const lim = isoLocal(d7);
+  const lignes = liste.map((x) => ({ x, a: avancementProjet(x) }));
+  const nT = lignes.reduce((s, l) => s + l.a.n, 0);
+  const nF = lignes.reduce((s, l) => s + l.a.fait, 0);
+  const nRet = lignes.reduce((s, l) => s + l.a.retard, 0);
+  const nAtt = lignes.reduce((s, l) => s + (l.x.taches || []).filter((t) => t.statut === "En attente").length, 0);
+  const jal7 = lignes.reduce((s, l) => s + (l.x.taches || []).filter((t) => t.jalon && tacheOuverteP(t) && t.echeance && t.echeance >= auj && t.echeance <= lim).length, 0);
+  const nVig = lignes.filter((l) => ["À surveiller", "En difficulté"].includes(l.x.meteo)).length;
+  const Chiffre = (v, lib, alerte) => /* @__PURE__ */ React.createElement("div", { className: "tdb-chiffre" + (alerte && v ? " alerte" : "") }, /* @__PURE__ */ React.createElement("b", null, v), /* @__PURE__ */ React.createElement("span", null, lib));
+  return /* @__PURE__ */ React.createElement("div", { className: "carte tdb-projets" }, /* @__PURE__ */ React.createElement("h3", null, "Tableau de bord des projets"), /* @__PURE__ */ React.createElement("div", { className: "tdb-haut" }, /* @__PURE__ */ React.createElement("div", { className: "tdb-global" }, /* @__PURE__ */ React.createElement(RoueAvancement, { taux: nT ? nF / nT : 0, taille: 104, sous: "global" }), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "lib" }, "Avancement global"), /* @__PURE__ */ React.createElement("div", { className: "det" }, nF, "/", nT, " tâches terminées"), /* @__PURE__ */ React.createElement("div", { className: "det" }, pl(liste.length, "projet")))), /* @__PURE__ */ React.createElement("div", { className: "tdb-chiffres" }, Chiffre(nRet, nRet > 1 ? "tâches en retard" : "tâche en retard", true), Chiffre(nAtt, "« En attente »", true), Chiffre(jal7, "jalons sous 7 jours"), Chiffre(nVig, "météo à surveiller ou en difficulté", true))), /* @__PURE__ */ React.createElement("div", { className: "tdb-roues" }, lignes.map(({ x, a }) => /* @__PURE__ */ React.createElement("button", { key: x.id, type: "button", className: "tdb-roue", onClick: () => onOuvrir(x), title: "Ouvrir le projet" }, /* @__PURE__ */ React.createElement(RoueAvancement, { taux: a.taux, couleur: couleurRoue(x, a), sous: `${a.fait}/${a.n}` }), /* @__PURE__ */ React.createElement("div", { className: "nom" }, x.nom), /* @__PURE__ */ React.createElement("span", { className: `meteo m${Math.max(0, METEO_PROJET.indexOf(x.meteo || "Dans les temps"))}` }, x.statut === "Terminé" ? "Terminé" : x.meteo || "Dans les temps"), /* @__PURE__ */ React.createElement("div", { className: "det" }, a.jalons.length ? `jalons ${a.jalonsFaits}/${a.jalons.length}` : "", a.jalons.length && x.fin ? " · " : "", x.fin ? `fin ${fmtDate(x.fin)}` : ""), a.retard > 0 && /* @__PURE__ */ React.createElement("b", { className: "t-retard", style: { fontSize: 12 } }, a.retard, " en retard")))));
+}
 function VueMesProjets({ ctx }) {
   const { suiviProjets: doc2, enregistrerSuiviProjets, peutEditer, projetOuvert, setProjetOuvert } = ctx;
   const [creation, setCreation] = useState(false);
@@ -7489,7 +7536,7 @@ function VueMesProjets({ ctx }) {
     avertir("Projets mis à jour.");
   };
   const L = projets.filter((x) => filtre === "tous" || (filtre === "encours" ? ["Actif", "En pause"].includes(x.statut) : ["Terminé", "Annulé"].includes(x.statut)));
-  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "actions", style: { marginBottom: 14, alignItems: "center" } }, peutEditer && /* @__PURE__ */ React.createElement("button", { className: "btn primaire", onClick: () => setCreation(true) }, /* @__PURE__ */ React.createElement(Icone, { nom: "plus", taille: 15 }), " Nouveau projet"), projets.some((x) => ["Actif", "En pause"].includes(x.statut)) && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => copierPointHebdo(projets), title: "Un mail avec la vue d'ensemble et le Gantt de chaque projet" }, "Mail du point hebdo"), /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => telechargerPointHebdo(projets), title: "Brouillon Outlook avec les Gantt en images" }, "Brouillon Outlook (.eml)")), /* @__PURE__ */ React.createElement("div", { className: "seg", style: { marginLeft: "auto" } }, [["encours", "En cours"], ["termines", "Terminés"], ["tous", "Tous"]].map(([k, lib]) => /* @__PURE__ */ React.createElement("button", { key: k, className: filtre === k ? "on" : "", onClick: () => setFiltre(k) }, lib)))), peutEditer && manquants.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "bandeau info", style: { marginBottom: 14 } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1 } }, /* @__PURE__ */ React.createElement("b", null, "Actions en projet :"), " ", aFaire.some((a) => !a.ex) ? "ajoute" : "mets à jour", " ", aFaire.map((a) => a.lib).join(", "), " dans tes projets, avec les phases, les échéances et les indicateurs déjà préparés."), /* @__PURE__ */ React.createElement("button", { className: "btn primaire", onClick: appliquerActions }, aFaire.some((a) => a.ex) ? "Mettre à jour" : "Ajouter", " (", aFaire.length, ")")), !L.length ? /* @__PURE__ */ React.createElement(Vide, null, projets.length ? "Aucun projet dans ce filtre." : "Aucun projet pour l'instant. Chaque action déclenchée sur une activité se suit ici en projet : le modèle « Action sur une activité » prépare les phases et les échéances.") : /* @__PURE__ */ React.createElement("div", { className: "projets-grille" }, L.map((x) => {
+  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "actions", style: { marginBottom: 14, alignItems: "center" } }, peutEditer && /* @__PURE__ */ React.createElement("button", { className: "btn primaire", onClick: () => setCreation(true) }, /* @__PURE__ */ React.createElement(Icone, { nom: "plus", taille: 15 }), " Nouveau projet"), projets.some((x) => ["Actif", "En pause"].includes(x.statut)) && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => copierPointHebdo(projets), title: "Un mail avec la vue d'ensemble et le Gantt de chaque projet" }, "Mail du point hebdo"), /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => telechargerPointHebdo(projets), title: "Brouillon Outlook avec les Gantt en images" }, "Brouillon Outlook (.eml)")), /* @__PURE__ */ React.createElement("div", { className: "seg", style: { marginLeft: "auto" } }, [["encours", "En cours"], ["termines", "Terminés"], ["tous", "Tous"]].map(([k, lib]) => /* @__PURE__ */ React.createElement("button", { key: k, className: filtre === k ? "on" : "", onClick: () => setFiltre(k) }, lib)))), peutEditer && manquants.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "bandeau info", style: { marginBottom: 14 } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1 } }, /* @__PURE__ */ React.createElement("b", null, "Actions en projet :"), " ", aFaire.some((a) => !a.ex) ? "ajoute" : "mets à jour", " ", aFaire.map((a) => a.lib).join(", "), " dans tes projets, avec les phases, les échéances et les indicateurs déjà préparés."), /* @__PURE__ */ React.createElement("button", { className: "btn primaire", onClick: appliquerActions }, aFaire.some((a) => a.ex) ? "Mettre à jour" : "Ajouter", " (", aFaire.length, ")")), L.length > 0 && /* @__PURE__ */ React.createElement(TableauBordProjets, { liste: L, onOuvrir: (x) => setProjetOuvert({ id: x.id }) }), !L.length ? /* @__PURE__ */ React.createElement(Vide, null, projets.length ? "Aucun projet dans ce filtre." : "Aucun projet pour l'instant. Chaque action déclenchée sur une activité se suit ici en projet : le modèle « Action sur une activité » prépare les phases et les échéances.") : /* @__PURE__ */ React.createElement("div", { className: "projets-grille" }, L.map((x) => {
     const a = avancementProjet(x);
     return /* @__PURE__ */ React.createElement("button", { key: x.id, className: "carte projet-carte", onClick: () => setProjetOuvert({ id: x.id }) }, /* @__PURE__ */ React.createElement("div", { className: "actions", style: { alignItems: "baseline" } }, /* @__PURE__ */ React.createElement("b", { className: "projet-nom" }, x.nom), x.statut !== "Actif" && /* @__PURE__ */ React.createElement(Badge, { s: x.statut === "Terminé" ? "Réalisé" : x.statut }), /* @__PURE__ */ React.createElement("span", { className: `meteo m${METEO_PROJET.indexOf(x.meteo || "Dans les temps")}`, style: { marginLeft: "auto" } }, x.meteo || "Dans les temps")), /* @__PURE__ */ React.createElement("div", { className: "petit" }, perimetreProjet(x), x.fin ? ` · fin prévue le ${fmtDate(x.fin)}` : ""), /* @__PURE__ */ React.createElement("div", { className: "barre-fond", style: { margin: "10px 0 6px" } }, /* @__PURE__ */ React.createElement("i", { style: { width: `${Math.round(a.taux * 100)}%`, background: "var(--violet)" } }), /* @__PURE__ */ React.createElement("span", null, Math.round(a.taux * 100), " %")), /* @__PURE__ */ React.createElement("div", { className: "petit" }, a.fait, "/", a.n, " tâches", a.jalons.length ? ` · jalons ${a.jalonsFaits}/${a.jalons.length}` : "", a.retard ? /* @__PURE__ */ React.createElement(React.Fragment, null, " · ", /* @__PURE__ */ React.createElement("b", { className: "t-retard" }, a.retard, " en retard")) : ""), a.prochaine && /* @__PURE__ */ React.createElement("div", { className: "petit", style: { marginTop: 4 } }, "Prochaine : ", a.prochaine.titre, " · ", fmtDate(a.prochaine.echeance)));
   })), creation && /* @__PURE__ */ React.createElement(FormProjet, { ctx, projet: {}, onFermer: () => setCreation(false), onEnregistrer: (e) => {
