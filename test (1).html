@@ -6442,6 +6442,15 @@ function texteReportingManager(r) {
   l.push("", "Bonne journée,");
   return l.join("\n");
 }
+function ganttManager(p) {
+  try {
+    const etapes = etapesGantt(p).map((e) => e.urgence && e.urgence.lib === "En retard" ? { ...e, urgence: { lib: "En cours", niv: 1 } } : e);
+    if (!etapes.some((e) => e.debut)) return null;
+    return dessinerGantt(p, etapes, { manager: true }).toDataURL("image/png");
+  } catch (er) {
+    return null;
+  }
+}
 function VueReportingManager({ ctx }) {
   const h = React.createElement;
   const auj = aujourdhui();
@@ -6451,6 +6460,7 @@ function VueReportingManager({ ctx }) {
   const debut = lundi, fin = ajoutJours(lundi, 6);
   const r = useMemo(() => donneesReportingManager(ctx, debut, fin), [debut, ctx.taches, ctx.suiviProjets, ctx.ecoutesCol.items, ctx.suivisCol.items, ctx.sessions, ctx.mesTaches]);
   const { b } = r;
+  const gantts = useMemo(() => r.lignes.map(({ p }) => ({ p, img: ganttManager(p) })).filter((g) => g.img), [ctx.suiviProjets]);
   const copier = async () => {
     try {
       await navigator.clipboard.writeText(texteReportingManager(r));
@@ -6492,10 +6502,14 @@ function VueReportingManager({ ctx }) {
           h("thead", null, h("tr", null, h("th", null, "Projet"), h("th", null, "Avancement"), h("th", null, "Réalisé cette semaine"), h("th", null, "Prochaine étape"))),
           h("tbody", null, r.lignes.map(({ p, a, faites, prochaine }) => h("tr", { key: p.id },
             h("td", null, h("b", null, p.nom), h("div", { className: "petit" }, perimetreProjet(p))),
-            h("td", null, Math.round(a.taux * 100), " %", h("div", { className: "petit" }, a.fait, "/", a.n, " tâches", a.jalons.length ? ` · jalons ${a.jalonsFaits}/${a.jalons.length}` : "")),
+            h("td", { style: { textAlign: "center", width: 120 } }, h(RoueAvancement, { taux: a.taux, taille: 64, sous: `${a.fait}/${a.n}` }), a.jalons.length ? h("div", { className: "petit" }, `jalons ${a.jalonsFaits}/${a.jalons.length}`) : null),
             h("td", null, faites.length ? faites.map((t) => h("div", { key: t.id }, t.titre)) : h("span", { className: "petit" }, "—")),
             h("td", null, prochaine ? h(React.Fragment, null, prochaine.titre, prochaine.echeance ? h("div", { className: "petit" }, fmtDate(prochaine.echeance)) : null) : h("span", { className: "petit" }, "—"))))))
           : h(Vide, null, "Aucun projet en cours.")),
+      gantts.length > 0 && h("div", { className: "carte" },
+        h("h2", null, "Planning des projets"),
+        h("p", { className: "sous" }, "Diagramme de Gantt de chaque projet en cours : étapes, avancement et jalons."),
+        gantts.map(({ p, img }) => h("div", { key: p.id, style: { marginTop: 14, breakInside: "avoid" } }, h("img", { src: img, alt: `Diagramme de Gantt du projet ${p.nom}`, style: { width: "100%", height: "auto", border: "1px solid #eef0f4", borderRadius: 8 } })))),
       autres.length > 0 && h("div", { className: "carte" },
         h("h2", null, "Autres réalisations"),
         liste(autres, (t) => h(React.Fragment, null, t.titre, libProjet(t) ? h("span", { className: "petit" }, " · ", libProjet(t)) : null, t.resultat ? h("div", { className: "petit" }, t.resultat) : null), "")),
@@ -7146,7 +7160,7 @@ function etapesGantt(p) {
     return e;
   });
 }
-function dessinerGantt(p, etapes) {
+function dessinerGantt(p, etapes, opts = {}) {
   const auj = aujourdhui();
   const dates = [p.debut, p.fin, auj, ...etapes.flatMap((e) => [e.debut, e.fin])].filter(Boolean).sort();
   const d0 = lundiTache(dates[0]);
@@ -7219,7 +7233,7 @@ function dessinerGantt(p, etapes) {
     }
     e.L.filter((t) => t.jalon && t.echeance).forEach((t) => {
       const m = X(t.echeance);
-      x.fillStyle = t.statut === "Terminé" ? "#16a34a" : enRetardP(t) ? "#dc2626" : "#E4007C";
+      x.fillStyle = t.statut === "Terminé" ? "#16a34a" : enRetardP(t) && !opts.manager ? "#dc2626" : "#E4007C";
       x.beginPath();
       x.moveTo(m, y + 8);
       x.lineTo(m + 6, y + 14);
@@ -7241,7 +7255,7 @@ function dessinerGantt(p, etapes) {
   }
   let lx = 16;
   x.font = "11px Arial";
-  [["À faire", COUL_STATUT["À faire"]], ["En cours", COUL_STATUT["En cours"]], ["En attente", COUL_STATUT["En attente"]], ["Terminé", COUL_STATUT["Terminé"]], ["En retard / bloqué", "#dc2626"], ["jalon", "#E4007C"]].forEach(([l, col]) => {
+  [["À faire", COUL_STATUT["À faire"]], ["En cours", COUL_STATUT["En cours"]], ["En attente", COUL_STATUT["En attente"]], ["Terminé", COUL_STATUT["Terminé"]], [opts.manager ? "Bloqué" : "En retard / bloqué", "#dc2626"], ["jalon", "#E4007C"]].forEach(([l, col]) => {
     x.fillStyle = col;
     x.fillRect(lx, H - 16, 10, 10);
     x.fillStyle = "#475569";
