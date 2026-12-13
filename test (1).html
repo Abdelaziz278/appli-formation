@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<!-- GRC Pilot · version du 03/12/2026 (v23) -->
+<!-- GRC Pilot · version du 07/12/2026 (v27) : tableau de bord des projets avec roues d'avancement -->
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Pilotage GRC Tersea</title>
+<title>TEST · Pilotage GRC Tersea</title>
 <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
 <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
 <style>
@@ -395,6 +395,25 @@ tr.a-faire td { background: #fcfcfe; color: var(--encre-2); }
 @media print { body.imprime-bilan .onglets, body.imprime-bilan .barre-haut, body.imprime-bilan .entete { display: none !important; } }
 /* ---------- Mes projets ---------- */
 .projets-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+/* ---------- Tableau de bord des projets (roues d'avancement) ---------- */
+.tdb-projets { margin-bottom: 18px; }
+.tdb-projets h3 { margin: 0 0 12px; font-size: 15px; }
+.tdb-haut { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin-bottom: 14px; }
+.tdb-global { display: flex; align-items: center; gap: 12px; padding-right: 18px; border-right: 1px solid var(--bord); }
+.tdb-global .lib { font-size: 12px; color: var(--encre-2); font-weight: 600; }
+.tdb-global .det { font-size: 12px; color: var(--encre-3); }
+.tdb-chiffres { display: flex; flex-wrap: wrap; gap: 10px; flex: 1; }
+.tdb-chiffre { background: #f8f7fb; border-radius: 12px; padding: 8px 14px; min-width: 120px; }
+.tdb-chiffre b { display: block; font-size: 20px; }
+.tdb-chiffre span { font-size: 11.5px; color: var(--encre-2); }
+.tdb-chiffre.alerte b { color: var(--critique); }
+.tdb-roues { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.tdb-roue { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 12px 10px; border: 1px solid var(--bord); border-radius: 14px; background: var(--carte); cursor: pointer; font: inherit; color: inherit; }
+.tdb-roue:hover { border-color: var(--violet); box-shadow: 0 6px 18px rgba(42,15,61,.08); }
+.tdb-roue .nom { font-weight: 700; font-size: 12.5px; line-height: 1.3; }
+.tdb-roue .det { font-size: 11.5px; color: var(--encre-3); }
+.roue-txt { font-weight: 800; fill: var(--encre, #1f1235); }
+.roue-sous { fill: var(--encre-3, #94a3b8); font-weight: 600; }
 .projet-carte { text-align: left; cursor: pointer; font: inherit; color: inherit; border: 1px solid var(--bord); width: 100%; }
 .projet-carte:hover { border-color: var(--violet); box-shadow: 0 6px 18px rgba(42,15,61,.08); }
 .projet-nom { font-size: 16px; color: var(--violet); }
@@ -947,7 +966,7 @@ const REFERENTIEL_ORANGE = [
 ];
 const MARQUEURS_CONSEILLER = ["posture discours cc", "attitude du conseiller", "maitrise du sujet"];
 const REFERENTIEL_ROOLE_DEB = [
-  { code: "Accueil et attitude du conseiller", famille: "Conseiller", sous: ["Ton agressif ou désagréable", "Manque de considération", "Manque de professionnalisme"] },
+  { code: "Accueil et attitude du conseiller", famille: "Conseiller", sous: ["Ton agressif ou désagréable", "Manque de considération", "Manque de professionnalisme", "Insistance commerciale"] },
   { code: "Écoute et compréhension", famille: "Conseiller", sous: ["Demande mal comprise", "Client pas cru"] },
   { code: "Information erronée ou contradictoire", famille: "Conseiller", sous: ["Mauvaise information donnée", "Réponses différentes selon les interlocuteurs"] },
   { code: "Explication peu claire", famille: "Conseiller", sous: ["Explication floue ou incomplète", "Maîtrise de la langue"] },
@@ -956,22 +975,24 @@ const REFERENTIEL_ROOLE_DEB = [
   { code: "Franchise non remboursée", famille: "Garanties Roole", sous: ["Tiers non identifié", "Événement climatique (grêle, inondation)", "Remboursement en attente", "Conditions de remboursement mal comprises"] },
   { code: "Véhicule de remplacement", famille: "Garanties Roole", sous: ["Avance de frais demandée", "Gamme inadaptée", "Refus de prêt"] },
   { code: "Exclusion de garantie découverte", famille: "Garanties Roole", sous: ["Garantie annoncée à la vente non couverte", "Exclusion découverte au moment du besoin"] },
-  { code: "Intérêt du contrat", famille: "Garanties Roole", sous: ["Valeur perçue faible", "Volonté de résilier"] },
+  { code: "Intérêt du contrat", famille: "Garanties Roole", sous: ["Valeur perçue faible", "Volonté de résilier", "Contrat imposé à l'achat du véhicule"] },
   { code: "Prélèvement contesté", famille: "Paiement et contrat", sous: ["Prélèvement non informé ou non autorisé", "Double prélèvement", "Prélèvement après résiliation ou restitution"] },
   { code: "Renouvellement et tarif", famille: "Paiement et contrat", sous: ["Reconduction non informée", "Hausse de tarif", "Moyen de paiement"] },
   { code: "Connexion à l'application", famille: "Application et balise", sous: ["Code SMS non reçu ou erroné", "Compte bloqué ou non rattaché"] },
-  { code: "Activation de la balise", famille: "Application et balise", sous: ["Téléphone ou réseau incompatible", "Client peu à l'aise avec le numérique", "Géolocalisation mal comprise"] },
+  { code: "Activation de la balise", famille: "Application et balise", sous: ["Téléphone ou réseau incompatible", "Client peu à l'aise avec le numérique", "Géolocalisation mal comprise", "Balise non reçue", "Installation non finalisée", "Données de la balise contestées"] },
   { code: "Délais et traitement des dossiers", famille: "Process Roole", sous: ["Délai de remboursement", "Dossier tatillon"] },
-  { code: "Joignabilité", famille: "Process Roole", sous: ["Attente téléphonique", "Difficile de joindre le service"] },
+  { code: "Joignabilité", famille: "Process Roole", sous: ["Attente téléphonique", "Difficile de joindre le service", "Qualité de ligne, appel coupé"] },
   { code: "Assistance et dépannage", famille: "Process Roole", sous: ["Dépannage en retard ou non venu", "Rapatriement"] },
-  { code: "Hors périmètre de l'appel", famille: "Autre", sous: ["N'a pas contacté Roole", "Sollicitations trop fréquentes"] },
+  { code: "Hors périmètre de l'appel", famille: "Autre", sous: ["N'a pas contacté Roole", "Sollicitations trop fréquentes", "Remarque sur l'enquête"] },
   { code: "Non exploitable", famille: "Autre", sous: ["Verbatim vide ou sans information"] },
-  { code: "Erreur de notation", famille: "Pas de reproche", sous: ["Verbatim positif"] }
+  { code: "Erreur de notation", famille: "Pas de reproche", sous: ["Verbatim positif", "Pas encore d'expérience du service"] }
 ];
 const INDICES_ROOLE_DEB = [
   ["Hors périmètre de l'appel", "N'a pas contacté Roole", /pas contacte|jamais contacte|pas moi qui vous a contacte|n'ai pas contacte/],
   ["Hors périmètre de l'appel", "Sollicitations trop fréquentes", /appels telephoniques trop|trop frequents/],
   ["Erreur de notation", "Verbatim positif", /^(amabilite|continuez|merci|tres bien|parfait)|excellente prise en compte/],
+  ["Intérêt du contrat", "Contrat imposé à l'achat du véhicule", /impose|vente forcee|d'office|qui m'a abonne|oblige de prendre|pas choisi|obligation/],
+  ["Activation de la balise", "Balise non reçue", /(pas|jamais) recu (la |le |l')?(balise|boitier|badge|appareil)|toujours pas recu (la |le |l')?(balise|boitier|badge|appareil)/],
   ["Engagement non tenu", "Rappel promis non fait", /me rappeller|me rappellerait|me rappelle|attends toujours|j'attends que|attendons un appel|attends que quelqu/],
   ["Engagement non tenu", "Dossier non créé ou perdu", /pas de dossier|tout recommencer/],
   ["Accueil et attitude du conseiller", "Ton agressif ou désagréable", /desagreable|agressi|mal parle|mal recu|tres mal recu/],
@@ -1013,6 +1034,7 @@ const INDICES_ROOLE_DEB = [
   ["Délais et traitement des dossiers", "Dossier tatillon", /tatillon|attestation|cases du logiciel/],
   ["Intérêt du contrat", "Valeur perçue faible", /inutile|on paye|on paie|arnaque|aucune fiabilite|interet|on est pas assure|quelque chose qui ne nous permet|pas favorablement/],
   ["Intérêt du contrat", "Volonté de résilier", /resilierai|ne reprendrai|resiliation en cours|pas renouveler/],
+  ["Erreur de notation", "Pas encore d'expérience du service", /pas encore|trop recent|a voir a l.usage|pas eu besoin|aucun besoin|je debute|viens de souscrire/],
   ["Non exploitable", "Verbatim vide ou sans information", /^(non|ras|nul|service nul|je ne prefere pas|inutile)$/]
 ];
 const EXCLUS_ROOLE_DEB = { "Erreur de notation": /mais|pas |aucun|nul/ };
@@ -3305,6 +3327,7 @@ function Outil({ user, modeLocalInitial }) {
     plan: ["Plans d'action", "Les actions GRC, leur avancement et ce que le terrain en dit"],
     suivi: ["Accompagnements", "Tous les accompagnements : coachings, doubles écoutes, débriefs, ateliers"],
     rapport: ["Reporting", "La synthèse à partager avec les parties prenantes"],
+    manager: ["Reporting managérial", "Mon point hebdo avec mon responsable, prêt à partager"],
     conseillers: ["Agents", "La liste des agents de chaque projet et leur fiche"],
     grilles: ["Grilles GRC", "Les grilles d'évaluation de chaque activité"],
     ecoutes: ["Évaluations", "J'évalue ici mes écoutes, à froid ou en double écoute, avec la grille GRC"],
@@ -3329,11 +3352,11 @@ function Outil({ user, modeLocalInitial }) {
     if (id === "mesprojets") setProjetOuvert(null);
     aller(id);
   } }, /* @__PURE__ */ React.createElement(Icone, { nom: icone }), " ", /* @__PURE__ */ React.createElement("span", null, libelle), pastille ? /* @__PURE__ */ React.createElement("span", { className: "pastille" }, pastille) : null);
-  const sansFiltre = ["mesprojets", "donnees", "projets", "referentiels", "conseillers", "parametres", "sauvegardes", "grilles"].includes(vue);
+  const sansFiltre = ["manager", "mesprojets", "donnees", "projets", "referentiels", "conseillers", "parametres", "sauvegardes", "grilles"].includes(vue);
   return /* @__PURE__ */ React.createElement("div", { className: "app" }, /* @__PURE__ */ React.createElement(Messages, null), /* @__PURE__ */ React.createElement("button", { className: "burger no-print", onClick: () => setMenuOuvert(!menuOuvert), "aria-expanded": menuOuvert, "aria-label": "Ouvrir ou fermer le menu" }, /* @__PURE__ */ React.createElement(Icone, { nom: "menu" }), " Menu"), /* @__PURE__ */ React.createElement("aside", { className: `side ${menuOuvert ? "ouvert" : ""}` }, /* @__PURE__ */ React.createElement("div", { className: "marque" }, /* @__PURE__ */ React.createElement("div", { className: "marque-logo" }, /* @__PURE__ */ React.createElement("img", { src: "logo.png", alt: "", onError: (e) => {
     e.target.style.display = "none";
     e.target.parentNode.textContent = "T";
-  } })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "marque-titre" }, "GRC Pilot"), /* @__PURE__ */ React.createElement("div", { className: "marque-sous" }, "Tersea · V7"))), /* @__PURE__ */ React.createElement("nav", { "aria-label": "Navigation principale" }, /* @__PURE__ */ React.createElement("div", { className: "nav-titre" }, "Pilotage"), /* @__PURE__ */ React.createElement(Nav, { id: "accueil", icone: "accueil", libelle: "Tableau de bord", pastille: aTraiter.length || null }), /* @__PURE__ */ React.createElement(Nav, { id: "taches", icone: "coche", libelle: "Mon activité", pastille: nbTachesJour || null }), /* @__PURE__ */ React.createElement(Nav, { id: "mesprojets", icone: "dossier", libelle: "Mes projets", pastille: retardsProjets || null }), /* @__PURE__ */ React.createElement(Nav, { id: "diagnostic", icone: "loupe", libelle: "Diagnostic et priorités" }), /* @__PURE__ */ React.createElement(Nav, { id: "plan", icone: "liste", libelle: "Plans d'action", pastille: retardsPlan || null }), /* @__PURE__ */ React.createElement(Nav, { id: "suivi", icone: "utilisateurs", libelle: "Accompagnements", pastille: retardsSuivi || null }), /* @__PURE__ */ React.createElement(Nav, { id: "rapport", icone: "telecharger", libelle: "Reporting" }), /* @__PURE__ */ React.createElement("div", { className: "nav-titre" }, "Évaluation et analyse"), /* @__PURE__ */ React.createElement(Nav, { id: "conseillers", icone: "grille", libelle: "Agents" }), /* @__PURE__ */ React.createElement(Nav, { id: "grilles", icone: "reglages", libelle: "Grilles GRC" }), /* @__PURE__ */ React.createElement(Nav, { id: "ecoutes", icone: "casque", libelle: "Évaluations" }), /* @__PURE__ */ React.createElement(Nav, { id: "qualite", icone: "etoile", libelle: "Écoutes qualité" }), /* @__PURE__ */ React.createElement(Nav, { id: "retours", icone: "bulle", libelle: "SATCLI", pastille: ar && ar.aClasser.length ? ar.aClasser.length : null }), /* @__PURE__ */ React.createElement(Nav, { id: "carto", icone: "cible", libelle: "Cartographies" }), /* @__PURE__ */ React.createElement("div", { className: "nav-titre" }, "Développement des compétences"), /* @__PURE__ */ React.createElement(Nav, { id: "coaching", icone: "utilisateurs", libelle: "Coaching" }), /* @__PURE__ */ React.createElement(Nav, { id: "dispositif", icone: "cible", libelle: "Dispositif coaching" }), /* @__PURE__ */ React.createElement(Nav, { id: "doubles", icone: "deux", libelle: "Doubles écoutes" }), /* @__PURE__ */ React.createElement(Nav, { id: "formations", icone: "livre", libelle: "Formations et ateliers" }), /* @__PURE__ */ React.createElement(Nav, { id: "efficacite", icone: "tendance", libelle: "Suivi post-intervention" }), /* @__PURE__ */ React.createElement(Nav, { id: "planning", icone: "calendrier", libelle: "Planning", pastille: conflits.size || null }), /* @__PURE__ */ React.createElement("div", { className: "nav-titre" }, "Administration"), /* @__PURE__ */ React.createElement(Nav, { id: "projets", icone: "accueil", libelle: "Projets et activités" }), /* @__PURE__ */ React.createElement(Nav, { id: "referentiels", icone: "liste", libelle: "Référentiels" }), /* @__PURE__ */ React.createElement(Nav, { id: "parametres", icone: "bouclier", libelle: "Paramètres" }), /* @__PURE__ */ React.createElement(Nav, { id: "donnees", icone: "importer", libelle: "Import / export" }), /* @__PURE__ */ React.createElement(Nav, { id: "sauvegardes", icone: "base", libelle: "Sauvegardes" })), /* @__PURE__ */ React.createElement("div", { className: "side-bas" }, /* @__PURE__ */ React.createElement("div", { className: "qui" }, /* @__PURE__ */ React.createElement("b", null, modeLocal ? "Mode local" : "Mon outil"), user.email), /* @__PURE__ */ React.createElement("button", { className: "btn sombre", onClick: () => signOut(auth) }, /* @__PURE__ */ React.createElement(Icone, { nom: "sortie", taille: 15 }), " Déconnexion"))), /* @__PURE__ */ React.createElement("main", { className: "main" }, modeLocal && /* @__PURE__ */ React.createElement("div", { className: "bandeau alerte" }, /* @__PURE__ */ React.createElement(Icone, { nom: "alerte" }), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("b", null, "Mode local."), " La base en ligne refuse l'accès : les données sont enregistrées uniquement dans ce navigateur. Vérifie que les règles de sécurité Firebase ont bien été publiées (fichier « regles-firestore.txt »).")), /* @__PURE__ */ React.createElement("div", { className: "entete" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h1", null, TITRES[vue][0]), /* @__PURE__ */ React.createElement("p", null, TITRES[vue][1]))), !sansFiltre && /* @__PURE__ */ React.createElement("div", { className: "barre-haut" }, /* @__PURE__ */ React.createElement(Champ, { libelle: "Projet" }, /* @__PURE__ */ React.createElement(Choix, { valeur: filtres.projet, onChange: (v) => setFiltres({ ...filtres, projet: v, activite: "" }), options: projets, vide: "Tous les projets" })), /* @__PURE__ */ React.createElement(Champ, { libelle: "Activité" }, /* @__PURE__ */ React.createElement(Choix, { valeur: filtres.activite, onChange: (v) => setFiltres({ ...filtres, activite: v }), options: activitesDe(filtres.projet), vide: filtres.projet ? "Toutes les activités" : "Choisir un projet", disabled: !filtres.projet })), vue !== "planning" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Champ, { libelle: "Du mois" }, /* @__PURE__ */ React.createElement(Choix, { valeur: filtres.du, onChange: (v) => setFiltres({ ...filtres, du: v, au: filtres.au && v && filtres.au < v ? v : filtres.au }), options: moisDispo.map((m) => ({ v: m, lib: libMois(m) })), vide: "Début" })), /* @__PURE__ */ React.createElement(Champ, { libelle: "Au mois" }, /* @__PURE__ */ React.createElement(Choix, { valeur: filtres.au, onChange: (v) => setFiltres({ ...filtres, au: v, du: filtres.du && v && filtres.du > v ? v : filtres.du }), options: moisDispo.map((m) => ({ v: m, lib: libMois(m) })), vide: "Fin" }))), (filtres.projet || filtres.du || filtres.au) && /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => setFiltres({ projet: "", activite: "", du: "", au: "" }) }, "Réinitialiser")), vue === "accueil" && /* @__PURE__ */ React.createElement(VueTableauBord, { ctx }), vue === "taches" && /* @__PURE__ */ React.createElement(VueTaches, { ctx }), vue === "mesprojets" && /* @__PURE__ */ React.createElement(VueMesProjets, { ctx }), vue === "diagnostic" && /* @__PURE__ */ React.createElement(VueDiagnostic, { ctx }), vue === "grilles" && /* @__PURE__ */ React.createElement(VueGrilles, { ctx }), vue === "coaching" && /* @__PURE__ */ React.createElement(VueSuivi, { key: "coaching", ctx, typeFixe: "Coaching de proximité" }), vue === "dispositif" && /* @__PURE__ */ React.createElement(VueDispositif, { ctx }), vue === "doubles" && /* @__PURE__ */ React.createElement(VueSuivi, { key: "doubles", ctx, typeFixe: "Double écoute" }), vue === "referentiels" && /* @__PURE__ */ React.createElement(VueProjets, { key: "referentiels", ctx, partie: "referentiels" }), vue === "parametres" && /* @__PURE__ */ React.createElement(VueParametres, { ctx }), vue === "sauvegardes" && /* @__PURE__ */ React.createElement(VueSauvegardes, { ctx }), vue === "plan" && /* @__PURE__ */ React.createElement(VuePlan, { ctx }), vue === "suivi" && /* @__PURE__ */ React.createElement(VueSuivi, { key: "tous", ctx }), vue === "efficacite" && /* @__PURE__ */ React.createElement(VueEfficacite, { ctx }), vue === "rapport" && /* @__PURE__ */ React.createElement(VueRapport, { ctx }), vue === "carto" && /* @__PURE__ */ React.createElement(VueCarto, { ctx }), vue === "qualite" && /* @__PURE__ */ React.createElement(VueQualite, { ctx }), vue === "retours" && /* @__PURE__ */ React.createElement(VueRetours, { ctx }), vue === "ecoutes" && /* @__PURE__ */ React.createElement(VueEcoutes, { ctx }), vue === "formations" && /* @__PURE__ */ React.createElement(VueFormations, { ctx }), vue === "planning" && /* @__PURE__ */ React.createElement(VuePlanning, { ctx }), vue === "projets" && /* @__PURE__ */ React.createElement(VueProjets, { key: "projets", ctx, partie: "projets" }), vue === "conseillers" && /* @__PURE__ */ React.createElement(VueConseillers, { ctx }), vue === "donnees" && /* @__PURE__ */ React.createElement(VueDonnees, { ctx }), fiche && /* @__PURE__ */ React.createElement(FicheConseiller, { id: fiche, ctx, onFermer: () => setFiche(null) })));
+  } })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "marque-titre" }, "GRC Pilot"), /* @__PURE__ */ React.createElement("div", { className: "marque-sous" }, "Tersea · V7 · TEST Reporting"))), /* @__PURE__ */ React.createElement("nav", { "aria-label": "Navigation principale" }, /* @__PURE__ */ React.createElement("div", { className: "nav-titre" }, "Pilotage"), /* @__PURE__ */ React.createElement(Nav, { id: "accueil", icone: "accueil", libelle: "Tableau de bord", pastille: aTraiter.length || null }), /* @__PURE__ */ React.createElement(Nav, { id: "taches", icone: "coche", libelle: "Mon activité", pastille: nbTachesJour || null }), /* @__PURE__ */ React.createElement(Nav, { id: "mesprojets", icone: "dossier", libelle: "Mes projets", pastille: retardsProjets || null }), /* @__PURE__ */ React.createElement(Nav, { id: "diagnostic", icone: "loupe", libelle: "Diagnostic et priorités" }), /* @__PURE__ */ React.createElement(Nav, { id: "plan", icone: "liste", libelle: "Plans d'action", pastille: retardsPlan || null }), /* @__PURE__ */ React.createElement(Nav, { id: "suivi", icone: "utilisateurs", libelle: "Accompagnements", pastille: retardsSuivi || null }), /* @__PURE__ */ React.createElement(Nav, { id: "rapport", icone: "telecharger", libelle: "Reporting" }), /* @__PURE__ */ React.createElement("div", { className: "nav-titre" }, "Évaluation et analyse"), /* @__PURE__ */ React.createElement(Nav, { id: "conseillers", icone: "grille", libelle: "Agents" }), /* @__PURE__ */ React.createElement(Nav, { id: "grilles", icone: "reglages", libelle: "Grilles GRC" }), /* @__PURE__ */ React.createElement(Nav, { id: "ecoutes", icone: "casque", libelle: "Évaluations" }), /* @__PURE__ */ React.createElement(Nav, { id: "qualite", icone: "etoile", libelle: "Écoutes qualité" }), /* @__PURE__ */ React.createElement(Nav, { id: "retours", icone: "bulle", libelle: "SATCLI", pastille: ar && ar.aClasser.length ? ar.aClasser.length : null }), /* @__PURE__ */ React.createElement(Nav, { id: "carto", icone: "cible", libelle: "Cartographies" }), /* @__PURE__ */ React.createElement("div", { className: "nav-titre" }, "Développement des compétences"), /* @__PURE__ */ React.createElement(Nav, { id: "coaching", icone: "utilisateurs", libelle: "Coaching" }), /* @__PURE__ */ React.createElement(Nav, { id: "dispositif", icone: "cible", libelle: "Dispositif coaching" }), /* @__PURE__ */ React.createElement(Nav, { id: "doubles", icone: "deux", libelle: "Doubles écoutes" }), /* @__PURE__ */ React.createElement(Nav, { id: "formations", icone: "livre", libelle: "Formations et ateliers" }), /* @__PURE__ */ React.createElement(Nav, { id: "efficacite", icone: "tendance", libelle: "Suivi post-intervention" }), /* @__PURE__ */ React.createElement(Nav, { id: "planning", icone: "calendrier", libelle: "Planning", pastille: conflits.size || null }), /* @__PURE__ */ React.createElement("div", { className: "nav-titre" }, "Administration"), /* @__PURE__ */ React.createElement(Nav, { id: "projets", icone: "accueil", libelle: "Projets et activités" }), /* @__PURE__ */ React.createElement(Nav, { id: "referentiels", icone: "liste", libelle: "Référentiels" }), /* @__PURE__ */ React.createElement(Nav, { id: "parametres", icone: "bouclier", libelle: "Paramètres" }), /* @__PURE__ */ React.createElement(Nav, { id: "donnees", icone: "importer", libelle: "Import / export" }), /* @__PURE__ */ React.createElement(Nav, { id: "sauvegardes", icone: "base", libelle: "Sauvegardes" })), /* @__PURE__ */ React.createElement("div", { className: "side-bas" }, /* @__PURE__ */ React.createElement("div", { className: "qui" }, /* @__PURE__ */ React.createElement("b", null, modeLocal ? "Mode local" : "Mon outil"), user.email), /* @__PURE__ */ React.createElement("button", { className: "btn sombre", onClick: () => signOut(auth) }, /* @__PURE__ */ React.createElement(Icone, { nom: "sortie", taille: 15 }), " Déconnexion"))), /* @__PURE__ */ React.createElement("main", { className: "main" }, modeLocal && /* @__PURE__ */ React.createElement("div", { className: "bandeau alerte" }, /* @__PURE__ */ React.createElement(Icone, { nom: "alerte" }), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("b", null, "Mode local."), " La base en ligne refuse l'accès : les données sont enregistrées uniquement dans ce navigateur. Vérifie que les règles de sécurité Firebase ont bien été publiées (fichier « regles-firestore.txt »).")), /* @__PURE__ */ React.createElement("div", { className: "entete" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h1", null, TITRES[vue][0]), /* @__PURE__ */ React.createElement("p", null, TITRES[vue][1]))), !sansFiltre && /* @__PURE__ */ React.createElement("div", { className: "barre-haut" }, /* @__PURE__ */ React.createElement(Champ, { libelle: "Projet" }, /* @__PURE__ */ React.createElement(Choix, { valeur: filtres.projet, onChange: (v) => setFiltres({ ...filtres, projet: v, activite: "" }), options: projets, vide: "Tous les projets" })), /* @__PURE__ */ React.createElement(Champ, { libelle: "Activité" }, /* @__PURE__ */ React.createElement(Choix, { valeur: filtres.activite, onChange: (v) => setFiltres({ ...filtres, activite: v }), options: activitesDe(filtres.projet), vide: filtres.projet ? "Toutes les activités" : "Choisir un projet", disabled: !filtres.projet })), vue !== "planning" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Champ, { libelle: "Du mois" }, /* @__PURE__ */ React.createElement(Choix, { valeur: filtres.du, onChange: (v) => setFiltres({ ...filtres, du: v, au: filtres.au && v && filtres.au < v ? v : filtres.au }), options: moisDispo.map((m) => ({ v: m, lib: libMois(m) })), vide: "Début" })), /* @__PURE__ */ React.createElement(Champ, { libelle: "Au mois" }, /* @__PURE__ */ React.createElement(Choix, { valeur: filtres.au, onChange: (v) => setFiltres({ ...filtres, au: v, du: filtres.du && v && filtres.du > v ? v : filtres.du }), options: moisDispo.map((m) => ({ v: m, lib: libMois(m) })), vide: "Fin" }))), (filtres.projet || filtres.du || filtres.au) && /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => setFiltres({ projet: "", activite: "", du: "", au: "" }) }, "Réinitialiser")), vue === "accueil" && /* @__PURE__ */ React.createElement(VueTableauBord, { ctx }), vue === "taches" && /* @__PURE__ */ React.createElement(VueTaches, { ctx }), vue === "mesprojets" && /* @__PURE__ */ React.createElement(VueMesProjets, { ctx }), vue === "diagnostic" && /* @__PURE__ */ React.createElement(VueDiagnostic, { ctx }), vue === "grilles" && /* @__PURE__ */ React.createElement(VueGrilles, { ctx }), vue === "coaching" && /* @__PURE__ */ React.createElement(VueSuivi, { key: "coaching", ctx, typeFixe: "Coaching de proximité" }), vue === "dispositif" && /* @__PURE__ */ React.createElement(VueDispositif, { ctx }), vue === "doubles" && /* @__PURE__ */ React.createElement(VueSuivi, { key: "doubles", ctx, typeFixe: "Double écoute" }), vue === "referentiels" && /* @__PURE__ */ React.createElement(VueProjets, { key: "referentiels", ctx, partie: "referentiels" }), vue === "parametres" && /* @__PURE__ */ React.createElement(VueParametres, { ctx }), vue === "sauvegardes" && /* @__PURE__ */ React.createElement(VueSauvegardes, { ctx }), vue === "plan" && /* @__PURE__ */ React.createElement(VuePlan, { ctx }), vue === "suivi" && /* @__PURE__ */ React.createElement(VueSuivi, { key: "tous", ctx }), vue === "efficacite" && /* @__PURE__ */ React.createElement(VueEfficacite, { ctx }), vue === "rapport" && /* @__PURE__ */ React.createElement(VueRapport, { ctx }), vue === "manager" && /* @__PURE__ */ React.createElement(VueReportingManager, { ctx }), vue === "carto" && /* @__PURE__ */ React.createElement(VueCarto, { ctx }), vue === "qualite" && /* @__PURE__ */ React.createElement(VueQualite, { ctx }), vue === "retours" && /* @__PURE__ */ React.createElement(VueRetours, { ctx }), vue === "ecoutes" && /* @__PURE__ */ React.createElement(VueEcoutes, { ctx }), vue === "formations" && /* @__PURE__ */ React.createElement(VueFormations, { ctx }), vue === "planning" && /* @__PURE__ */ React.createElement(VuePlanning, { ctx }), vue === "projets" && /* @__PURE__ */ React.createElement(VueProjets, { key: "projets", ctx, partie: "projets" }), vue === "conseillers" && /* @__PURE__ */ React.createElement(VueConseillers, { ctx }), vue === "donnees" && /* @__PURE__ */ React.createElement(VueDonnees, { ctx }), fiche && /* @__PURE__ */ React.createElement(FicheConseiller, { id: fiche, ctx, onFermer: () => setFiche(null) })));
 }
 function VueTableauBord({ ctx }) {
   const { aq, ar, ae, actions, suivis, fSessions, aTraiter, setVue, qTout, ouvrirFiche, filtres, ref, conseillers, jeux, perimetre, creerSuivi, creerEcoute, ecoutesCol, ok, peutEditer, grilles } = ctx;
@@ -3390,7 +3413,7 @@ function VueTableauBord({ ctx }) {
     ["Action du plan", "Statut", "Échéance", "Avancement", "Résultat"],
     ...actions.map((a) => [a.action, a.statut, fmtDate(a.echeance), avancementDe(a) + " %", a.resultat])
   ]);
-  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "actions", style: { marginBottom: 14 } }, peutEditer && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { className: "btn primaire", onClick: () => creerEcoute(pre), disabled: !grilles.length }, /* @__PURE__ */ React.createElement(Icone, { nom: "plus", taille: 15 }), " Écoute GRC"), /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => creerEcoute({ ...pre, mode: MODES_ECOUTE[1] }), disabled: !grilles.length }, /* @__PURE__ */ React.createElement(Icone, { nom: "plus", taille: 15 }), " Double écoute"), /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => creerSuivi({ ...pre, type: "Coaching de proximité" }) }, /* @__PURE__ */ React.createElement(Icone, { nom: "plus", taille: 15 }), " Coaching de proximité")), /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }), /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: exporter }, /* @__PURE__ */ React.createElement(Icone, { nom: "telecharger", taille: 15 }), " Exporter les chiffres (Excel)"), /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => setVue("rapport") }, "Préparer le rapport à partager")), /* @__PURE__ */ React.createElement("div", { className: "kpis" }, /* @__PURE__ */ React.createElement(Kpi, { lib: "Agents suivis", val: agentsActifs.length, det: `${agentsEvalues} avec au moins une évaluation ou un accompagnement` }), ae ? /* @__PURE__ */ React.createElement(Kpi, { lib: "Score GRC global", val: fr((ae.scoreMoyen || 0) * 100, 1), unite: "%", det: `${pl(ae.nbCompletes, "évaluation")} complète${ae.nbCompletes > 1 ? "s" : ""} · ${pl(ae.nbAgents, "agent")}${ae.nbACompleter ? ` · ${ae.nbACompleter} à compléter` : ""}`, jauge: (ae.scoreMoyen || 0) * 100 }) : /* @__PURE__ */ React.createElement(KpiEtat, { lib: "Score GRC global", etat: grilles.filter(ok).length ? "Aucune évaluation" : "Indisponible", det: grilles.filter(ok).length ? "Aucune écoute GRC sur ce périmètre et cette période" : "Aucune grille GRC pour ce périmètre" }), !ar && /* @__PURE__ */ React.createElement(KpiEtat, { lib: "Satisfaction client", etat: "Indisponible", det: "Aucun fichier SATCLI importé pour ce périmètre" }), aq && /* @__PURE__ */ React.createElement(Kpi, { lib: "Note qualité moyenne", val: fr(aq.noteMoy * 100, 1), unite: "%", det: `${aq.n} évaluations · ${aq.nbConseillers} conseillers`, jauge: aq.noteMoy * 100 }), aq && /* @__PURE__ */ React.createElement(Kpi, { lib: "Appels avec au moins un écart GRC", val: fr(aq.pctEcart * 100, 1), unite: "%", det: `${p100(aq.parts[0].part, 0)} des écarts relèvent de la GRC`, jauge: aq.pctEcart * 100 }), ar && /* @__PURE__ */ React.createElement(Kpi, { lib: "Satisfaction conseiller", val: fr(ar.sat * 100, 1), unite: "%", det: `${ar.n} réponses · NPS ${ar.nps} · ${ar.insat} insatisfaits`, jauge: ar.sat * 100 }), (aq || ar) && /* @__PURE__ */ React.createElement(Kpi, { lib: "Agents prioritaires", val: nbPrio, det: `${prioQ.length} en qualité · ${prioR.length} en satisfaction · ${deux.length} sur les deux` }), /* @__PURE__ */ React.createElement(Kpi, { lib: "Avancement du plan d'action", val: avanc === null ? "—" : Math.round(avanc), unite: "%", det: actifs.length ? `${pl(realisees, "réalisée")} sur ${actifs.length} · ${retards} en retard` : "Aucune action enregistrée", jauge: avanc }), /* @__PURE__ */ React.createElement(Kpi, { lib: `Mon activité terrain · ${libMois(ceMois)}`, val: ecMois.length + accMois.length, det: `${pl(ecMois.length, "écoute")} GRC (dont ${ecMois.filter(estDouble).length} en double écoute) · ${pl(accMois.filter((s) => typeDe(s) === "Coaching de proximité").length, "coaching")} de proximité · ${accMois.filter((s) => typeDe(s) !== "Coaching de proximité").length} autre(s) accompagnement(s)` }), /* @__PURE__ */ React.createElement(Kpi, { lib: "Accompagnements réalisés", val: suivis.filter(suiviFait).length, det: `${enCours} en cours · ${suivis.filter(suiviEnRetard).length} à relancer` }), /* @__PURE__ */ React.createElement(Kpi, { lib: "Actions ouvertes", val: actifs.filter((a) => a.statut !== "Réalisé").length, det: `${retards} en retard · ${pl(realisees, "réalisée")} sur ${actifs.length}` }), fSessions.length > 0 && /* @__PURE__ */ React.createElement(Kpi, { lib: "Réalisation des formations planifiées", val: aff(pct(is.real, is.echues)), unite: "%", det: `${pl(is.real, "réalisée")} sur ${is.echues} à date · participation ${aff(pct(is.presents, is.prevus), " %")}`, jauge: pct(is.real, is.echues) })), /* @__PURE__ */ React.createElement(EncartMaJournee, { ctx }), /* @__PURE__ */ React.createElement("div", { className: "carte" }, /* @__PURE__ */ React.createElement("h2", null, "À traiter"), /* @__PURE__ */ React.createElement("p", { className: "sous" }, "Ce qui est en retard ou demande une action de ta part."), aTraiter.length === 0 ? /* @__PURE__ */ React.createElement(Vide, null, "Rien en retard.") : /* @__PURE__ */ React.createElement("table", { className: "tab" }, /* @__PURE__ */ React.createElement("tbody", null, aTraiter.slice(0, 12).map((x, i) => /* @__PURE__ */ React.createElement("tr", { key: i }, /* @__PURE__ */ React.createElement("td", { style: { width: 100 } }, fmtDate(x.date) || "—"), /* @__PURE__ */ React.createElement("td", null, x.texte), /* @__PURE__ */ React.createElement("td", { className: "num" }, /* @__PURE__ */ React.createElement("button", { className: "btn mini", onClick: () => setVue(x.vue) }, "Ouvrir")))))), aTraiter.length > 12 && /* @__PURE__ */ React.createElement("p", { className: "sous", style: { marginTop: 8 } }, "… et ", aTraiter.length - 12, " autres.")), series.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "carte" }, /* @__PURE__ */ React.createElement("h2", null, "Évolution mensuelle"), /* @__PURE__ */ React.createElement("p", { className: "sous" }, "Note qualité moyenne des évaluations et part des clients satisfaits du conseiller."), /* @__PURE__ */ React.createElement(Courbe, { categories: mois.map(libMoisCourt), series })), /* @__PURE__ */ React.createElement("div", { className: "carte" }, /* @__PURE__ */ React.createElement("h2", null, "Diagnostic et priorités"), /* @__PURE__ */ React.createElement("p", { className: "sous" }, "Ce qui ressort des évaluations et de la satisfaction client sur ce périmètre."), /* @__PURE__ */ React.createElement("ul", { style: { margin: "0 0 12px", paddingLeft: 18 } }, /* @__PURE__ */ React.createElement("li", null, nbPrio ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("b", null, pl(nbPrio, "agent")), " ", nbPrio > 1 ? "prioritaires" : "prioritaire", " : ", prioQ.length, " en qualité, ", prioR.length, " en satisfaction", deux.length ? `, ${deux.length} sur les deux` : "", ".") : aq || ar ? "Aucun agent prioritaire." : /* @__PURE__ */ React.createElement("span", { className: "petit" }, "Agents prioritaires : indisponible sans écoutes qualité ni réponses clients.")), topEcarts[0] && /* @__PURE__ */ React.createElement("li", null, "Premier écart GRC relevé par la qualité : « ", topEcarts[0].remarque, " » (", topEcarts[0].ecarts, " écarts)."), ae && (() => {
+  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "actions", style: { marginBottom: 14 } }, peutEditer && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { className: "btn primaire", onClick: () => creerEcoute(pre), disabled: !grilles.length }, /* @__PURE__ */ React.createElement(Icone, { nom: "plus", taille: 15 }), " Écoute GRC"), /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => creerEcoute({ ...pre, mode: MODES_ECOUTE[1] }), disabled: !grilles.length }, /* @__PURE__ */ React.createElement(Icone, { nom: "plus", taille: 15 }), " Double écoute"), /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => creerSuivi({ ...pre, type: "Coaching de proximité" }) }, /* @__PURE__ */ React.createElement(Icone, { nom: "plus", taille: 15 }), " Coaching de proximité")), /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }), /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => setVue("manager") }, /* @__PURE__ */ React.createElement(Icone, { nom: "liste", taille: 15 }), " Reporting managérial"), /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: exporter }, /* @__PURE__ */ React.createElement(Icone, { nom: "telecharger", taille: 15 }), " Exporter les chiffres (Excel)"), /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => setVue("rapport") }, "Préparer le rapport à partager")), /* @__PURE__ */ React.createElement("div", { className: "kpis" }, /* @__PURE__ */ React.createElement(Kpi, { lib: "Agents suivis", val: agentsActifs.length, det: `${agentsEvalues} avec au moins une évaluation ou un accompagnement` }), ae ? /* @__PURE__ */ React.createElement(Kpi, { lib: "Score GRC global", val: fr((ae.scoreMoyen || 0) * 100, 1), unite: "%", det: `${pl(ae.nbCompletes, "évaluation")} complète${ae.nbCompletes > 1 ? "s" : ""} · ${pl(ae.nbAgents, "agent")}${ae.nbACompleter ? ` · ${ae.nbACompleter} à compléter` : ""}`, jauge: (ae.scoreMoyen || 0) * 100 }) : /* @__PURE__ */ React.createElement(KpiEtat, { lib: "Score GRC global", etat: grilles.filter(ok).length ? "Aucune évaluation" : "Indisponible", det: grilles.filter(ok).length ? "Aucune écoute GRC sur ce périmètre et cette période" : "Aucune grille GRC pour ce périmètre" }), !ar && /* @__PURE__ */ React.createElement(KpiEtat, { lib: "Satisfaction client", etat: "Indisponible", det: "Aucun fichier SATCLI importé pour ce périmètre" }), aq && /* @__PURE__ */ React.createElement(Kpi, { lib: "Note qualité moyenne", val: fr(aq.noteMoy * 100, 1), unite: "%", det: `${aq.n} évaluations · ${aq.nbConseillers} conseillers`, jauge: aq.noteMoy * 100 }), aq && /* @__PURE__ */ React.createElement(Kpi, { lib: "Appels avec au moins un écart GRC", val: fr(aq.pctEcart * 100, 1), unite: "%", det: `${p100(aq.parts[0].part, 0)} des écarts relèvent de la GRC`, jauge: aq.pctEcart * 100 }), ar && /* @__PURE__ */ React.createElement(Kpi, { lib: "Satisfaction conseiller", val: fr(ar.sat * 100, 1), unite: "%", det: `${ar.n} réponses · NPS ${ar.nps} · ${ar.insat} insatisfaits`, jauge: ar.sat * 100 }), (aq || ar) && /* @__PURE__ */ React.createElement(Kpi, { lib: "Agents prioritaires", val: nbPrio, det: `${prioQ.length} en qualité · ${prioR.length} en satisfaction · ${deux.length} sur les deux` }), /* @__PURE__ */ React.createElement(Kpi, { lib: "Avancement du plan d'action", val: avanc === null ? "—" : Math.round(avanc), unite: "%", det: actifs.length ? `${pl(realisees, "réalisée")} sur ${actifs.length} · ${retards} en retard` : "Aucune action enregistrée", jauge: avanc }), /* @__PURE__ */ React.createElement(Kpi, { lib: `Mon activité terrain · ${libMois(ceMois)}`, val: ecMois.length + accMois.length, det: `${pl(ecMois.length, "écoute")} GRC (dont ${ecMois.filter(estDouble).length} en double écoute) · ${pl(accMois.filter((s) => typeDe(s) === "Coaching de proximité").length, "coaching")} de proximité · ${accMois.filter((s) => typeDe(s) !== "Coaching de proximité").length} autre(s) accompagnement(s)` }), /* @__PURE__ */ React.createElement(Kpi, { lib: "Accompagnements réalisés", val: suivis.filter(suiviFait).length, det: `${enCours} en cours · ${suivis.filter(suiviEnRetard).length} à relancer` }), /* @__PURE__ */ React.createElement(Kpi, { lib: "Actions ouvertes", val: actifs.filter((a) => a.statut !== "Réalisé").length, det: `${retards} en retard · ${pl(realisees, "réalisée")} sur ${actifs.length}` }), fSessions.length > 0 && /* @__PURE__ */ React.createElement(Kpi, { lib: "Réalisation des formations planifiées", val: aff(pct(is.real, is.echues)), unite: "%", det: `${pl(is.real, "réalisée")} sur ${is.echues} à date · participation ${aff(pct(is.presents, is.prevus), " %")}`, jauge: pct(is.real, is.echues) })), /* @__PURE__ */ React.createElement(EncartMaJournee, { ctx }), /* @__PURE__ */ React.createElement("div", { className: "carte" }, /* @__PURE__ */ React.createElement("h2", null, "À traiter"), /* @__PURE__ */ React.createElement("p", { className: "sous" }, "Ce qui est en retard ou demande une action de ta part."), aTraiter.length === 0 ? /* @__PURE__ */ React.createElement(Vide, null, "Rien en retard.") : /* @__PURE__ */ React.createElement("table", { className: "tab" }, /* @__PURE__ */ React.createElement("tbody", null, aTraiter.slice(0, 12).map((x, i) => /* @__PURE__ */ React.createElement("tr", { key: i }, /* @__PURE__ */ React.createElement("td", { style: { width: 100 } }, fmtDate(x.date) || "—"), /* @__PURE__ */ React.createElement("td", null, x.texte), /* @__PURE__ */ React.createElement("td", { className: "num" }, /* @__PURE__ */ React.createElement("button", { className: "btn mini", onClick: () => setVue(x.vue) }, "Ouvrir")))))), aTraiter.length > 12 && /* @__PURE__ */ React.createElement("p", { className: "sous", style: { marginTop: 8 } }, "… et ", aTraiter.length - 12, " autres.")), series.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "carte" }, /* @__PURE__ */ React.createElement("h2", null, "Évolution mensuelle"), /* @__PURE__ */ React.createElement("p", { className: "sous" }, "Note qualité moyenne des évaluations et part des clients satisfaits du conseiller."), /* @__PURE__ */ React.createElement(Courbe, { categories: mois.map(libMoisCourt), series })), /* @__PURE__ */ React.createElement("div", { className: "carte" }, /* @__PURE__ */ React.createElement("h2", null, "Diagnostic et priorités"), /* @__PURE__ */ React.createElement("p", { className: "sous" }, "Ce qui ressort des évaluations et de la satisfaction client sur ce périmètre."), /* @__PURE__ */ React.createElement("ul", { style: { margin: "0 0 12px", paddingLeft: 18 } }, /* @__PURE__ */ React.createElement("li", null, nbPrio ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("b", null, pl(nbPrio, "agent")), " ", nbPrio > 1 ? "prioritaires" : "prioritaire", " : ", prioQ.length, " en qualité, ", prioR.length, " en satisfaction", deux.length ? `, ${deux.length} sur les deux` : "", ".") : aq || ar ? "Aucun agent prioritaire." : /* @__PURE__ */ React.createElement("span", { className: "petit" }, "Agents prioritaires : indisponible sans écoutes qualité ni réponses clients.")), topEcarts[0] && /* @__PURE__ */ React.createElement("li", null, "Premier écart GRC relevé par la qualité : « ", topEcarts[0].remarque, " » (", topEcarts[0].ecarts, " écarts)."), ae && (() => {
     const f = ae.parGrille.flatMap((x) => x.equipe.filter((i) => i.taux !== null).map((i) => ({ ...i, g: x.grille }))).sort((a, b) => a.taux - b.taux)[0];
     return f ? /* @__PURE__ */ React.createElement("li", null, "Critère le moins maîtrisé dans mes écoutes GRC : « ", f.court, " » (", p100(f.taux, 0), ", ", libPA(f.g), ").") : null;
   })()), /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => setVue("diagnostic") }, /* @__PURE__ */ React.createElement(Icone, { nom: "loupe", taille: 15 }), " Ouvrir le diagnostic complet")));
@@ -6197,8 +6220,8 @@ function FormTache({ ctx, tache, onFermer, onEnregistrer }) {
     if (x.key === "Enter") ajouterEtape();
   }, "aria-label": "Étape réalisée" }), /* @__PURE__ */ React.createElement("input", { className: "input", type: "number", min: "0", step: "15", style: { width: 110 }, placeholder: "min", value: etape.tempsMin, onChange: (x) => setEtape({ ...etape, tempsMin: x.target.value }), "aria-label": "Temps de l'étape en minutes" }), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn", onClick: ajouterEtape }, "Ajouter l'étape"))), /* @__PURE__ */ React.createElement(Champ, { libelle: "Note (facultatif)", classe: "pleine" }, /* @__PURE__ */ React.createElement("textarea", { className: "input", rows: 2, value: e.note || "", onChange: (x) => m("note", x.target.value) })), /* @__PURE__ */ React.createElement("div", { className: "actions", style: { marginTop: 14 } }, /* @__PURE__ */ React.createElement("button", { className: "btn primaire", onClick: valider }, "Enregistrer"), /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: onFermer }, "Annuler")));
 }
-function calculerBilan(ctx, doc2, mois) {
-  const debut = mois + "-01", fin = ajoutJours(ajoutJours(debut, 32).slice(0, 8) + "01", -1);
+function calculerBilan(ctx, doc2, mois, bornes) {
+  const debut = bornes ? bornes.debut : mois + "-01", fin = bornes ? bornes.fin : ajoutJours(ajoutJours(debut, 32).slice(0, 8) + "01", -1);
   const dansMois = (d) => d && d >= debut && d <= fin;
   const { parId, nomDe } = ctx;
   const projetDe = (x) => x.projet || (parId[x.conseillerId] || {}).projet || "Sans projet";
@@ -6361,6 +6384,130 @@ function BilanMensuel({ ctx, doc: doc2 }) {
       document.body.classList.remove("imprime-bilan");
     }, 50);
   } }, "PDF / imprimer"))), !b ? /* @__PURE__ */ React.createElement("div", { className: "carte" }, /* @__PURE__ */ React.createElement(Vide, null, "Choisis le mois puis « Générer mon bilan ». Les écoutes, accompagnements et formations sont repris automatiquement ; tes autres travaux viennent des tâches que tu as terminées ou fait avancer ce mois-là.")) : /* @__PURE__ */ React.createElement("div", { className: "bilan-imprimable" }, /* @__PURE__ */ React.createElement("div", { className: "carte" }, /* @__PURE__ */ React.createElement("h2", null, "Mes réalisations · ", libMois(b.mois)), /* @__PURE__ */ React.createElement("p", { className: "sous" }, "Du ", fmtDate(b.debut), " au ", fmtDate(b.fin), ". Chaque réalisation est comptée à la date de ton intervention."), /* @__PURE__ */ React.createElement("div", { className: "kpis" }, /* @__PURE__ */ React.createElement(Kpi, { lib: "Écoutes GRC", val: b.ecoutes.n, det: `${pl(b.ecoutes.conseillers, "conseiller")}${b.ecoutes.score !== null ? ` · score moyen ${p100(b.ecoutes.score)}` : ""}${b.ecoutes.doubles ? ` · dont ${b.ecoutes.doubles} en double` : ""}` }), /* @__PURE__ */ React.createElement(Kpi, { lib: "Accompagnements", val: b.acc.n, det: `${pl(b.acc.n, "séance")} · ${pl(b.acc.conseillers, "conseiller")}` }), /* @__PURE__ */ React.createElement(Kpi, { lib: "Formations et ateliers", val: b.form.n, det: `${b.form.participants} participant${b.form.participants > 1 ? "s présents" : " présent"}` }), /* @__PURE__ */ React.createElement(Kpi, { lib: "Conseillers concernés", val: b.conseillers, det: "Sans doublon" })), b.parFam.length > 0 && /* @__PURE__ */ React.createElement("table", { className: "tab", style: { marginTop: 10 } }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", null, "Accompagnement"), /* @__PURE__ */ React.createElement("th", { className: "num" }, "Séances"), /* @__PURE__ */ React.createElement("th", { className: "num" }, "Conseillers"), /* @__PURE__ */ React.createElement("th", null, "Précision"))), /* @__PURE__ */ React.createElement("tbody", null, b.parFam.map((f) => /* @__PURE__ */ React.createElement("tr", { key: f.fam }, /* @__PURE__ */ React.createElement("td", null, f.fam), /* @__PURE__ */ React.createElement("td", { className: "num" }, f.n), /* @__PURE__ */ React.createElement("td", { className: "num" }, f.conseillers), /* @__PURE__ */ React.createElement("td", { className: "petit" }, f.avecEcoute ? `${f.avecEcoute} avec une écoute rattachée, déjà comptée dans les écoutes` : ""))), b.acc.seances > 0 && /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("td", { className: "petit" }, "dont séances du dispositif coaching"), /* @__PURE__ */ React.createElement("td", { className: "num" }, b.acc.seances), /* @__PURE__ */ React.createElement("td", { className: "num" }, b.acc.agentsDispositif), /* @__PURE__ */ React.createElement("td", null)))), /* @__PURE__ */ React.createElement("p", { className: "petit", style: { marginTop: 8 } }, "Les écoutes et les accompagnements ne s'additionnent pas : un accompagnement pendant lequel tu écoutes trois appels compte 1 accompagnement et 3 écoutes.")), b.parProjet.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "carte" }, /* @__PURE__ */ React.createElement("h2", null, "Par projet"), /* @__PURE__ */ React.createElement("table", { className: "tab" }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", null, "Projet"), /* @__PURE__ */ React.createElement("th", { className: "num" }, "Écoutes"), /* @__PURE__ */ React.createElement("th", { className: "num" }, "Accompagnements"), /* @__PURE__ */ React.createElement("th", { className: "num" }, "Formations"), /* @__PURE__ */ React.createElement("th", { className: "num" }, "Autres tâches"))), /* @__PURE__ */ React.createElement("tbody", null, b.parProjet.map((p) => /* @__PURE__ */ React.createElement("tr", { key: p.projet }, /* @__PURE__ */ React.createElement("td", null, p.projet), /* @__PURE__ */ React.createElement("td", { className: "num" }, p.ecoutes), /* @__PURE__ */ React.createElement("td", { className: "num" }, p.acc), /* @__PURE__ */ React.createElement("td", { className: "num" }, p.form), /* @__PURE__ */ React.createElement("td", { className: "num" }, p.taches)))))), /* @__PURE__ */ React.createElement("div", { className: "carte" }, /* @__PURE__ */ React.createElement("h2", null, "Autres réalisations"), /* @__PURE__ */ React.createElement("p", { className: "sous" }, "Tâches terminées dans le mois", b.tempsTaches ? ` · ${fmtTemps(b.tempsTaches)} renseignés` : "", "."), Object.keys(b.autresParProjet).length ? Object.entries(b.autresParProjet).map(([p, ts]) => /* @__PURE__ */ React.createElement("div", { key: p, style: { marginBottom: 10 } }, /* @__PURE__ */ React.createElement("div", { className: "sec", style: { marginTop: 4 } }, p), /* @__PURE__ */ React.createElement("ul", { className: "etapes" }, ts.map((t) => /* @__PURE__ */ React.createElement("li", { key: t.id }, /* @__PURE__ */ React.createElement("b", null, t.titre), t.categorie && /* @__PURE__ */ React.createElement("span", { className: "etiq", style: { marginLeft: 6 } }, t.categorie), t.resultat && /* @__PURE__ */ React.createElement("div", { className: "petit" }, t.resultat), t.lien && /* @__PURE__ */ React.createElement("div", { className: "petit" }, /* @__PURE__ */ React.createElement("a", { href: t.lien, target: "_blank", rel: "noopener noreferrer" }, "Livrable"))))))) : /* @__PURE__ */ React.createElement(Vide, null, "Aucune tâche terminée ce mois-ci."), Object.keys(b.avanceesParProjet).length > 0 && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "sec" }, "Travaux avancés ce mois (non terminés)"), Object.entries(b.avanceesParProjet).map(([p, ss]) => /* @__PURE__ */ React.createElement("div", { key: p }, /* @__PURE__ */ React.createElement("div", { className: "petit" }, /* @__PURE__ */ React.createElement("b", null, p)), /* @__PURE__ */ React.createElement("ul", { className: "etapes" }, ss.map((s, i) => /* @__PURE__ */ React.createElement("li", { key: i }, s.tache.titre, " · ", s.texte, " ", /* @__PURE__ */ React.createElement("span", { className: "petit" }, "(", fmtDate(s.date), ")")))))))), /* @__PURE__ */ React.createElement("div", { className: "grille", style: { gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", alignItems: "start" } }, /* @__PURE__ */ React.createElement("div", { className: "carte" }, /* @__PURE__ */ React.createElement("h2", null, "En cours"), b.enCours.length ? /* @__PURE__ */ React.createElement("ul", { className: "etapes" }, b.enCours.map((t) => /* @__PURE__ */ React.createElement("li", { key: t.id }, t.titre, " ", /* @__PURE__ */ React.createElement("span", { className: "petit" }, "· ", t.statut.toLowerCase(), t.echeance ? `, échéance ${fmtDate(t.echeance)}` : "")))) : /* @__PURE__ */ React.createElement(Vide, null, "Rien en cours.")), /* @__PURE__ */ React.createElement("div", { className: "carte" }, /* @__PURE__ */ React.createElement("h2", null, "Prochaines priorités"), b.priorites.length ? /* @__PURE__ */ React.createElement("ul", { className: "etapes" }, b.priorites.map((t) => /* @__PURE__ */ React.createElement("li", { key: t.id || t.cle }, t.priorite === "Haute" && /* @__PURE__ */ React.createElement("span", { className: "etiq prio" }, "Haute"), " ", t.titre, " ", /* @__PURE__ */ React.createElement("span", { className: "petit" }, "· ", jourDe(t) ? fmtDate(jourDe(t)) : "sans date")))) : /* @__PURE__ */ React.createElement(Vide, null, "Aucune priorité à venir.")))));
+}
+/* ---------- Reporting managérial (point hebdo avec le responsable) ---------- */
+function donneesReportingManager(ctx, debut, fin) {
+  const b = calculerBilan(ctx, ctx.taches || {}, debut.slice(0, 7), { debut, fin });
+  const suivDebut = ajoutJours(debut, 7), suivFin = ajoutJours(debut, 13);
+  const projets = ((ctx.suiviProjets || SUIVI_PROJETS_DEFAUT).projets || []).filter((p) => ["Actif", "En pause"].includes(p.statut));
+  const lignes = projets.map((p) => {
+    const a = avancementProjet(p);
+    const L = p.taches || [];
+    const faites = L.filter((t) => t.statut === "Terminé" && t.dateReelle && t.dateReelle >= debut && t.dateReelle <= fin);
+    const prochaine = L.filter((t) => t.statut !== "Terminé").sort((x, y) => String(x.echeance || "9999").localeCompare(String(y.echeance || "9999")))[0] || null;
+    const attente = L.filter((t) => t.statut === "En attente");
+    return { p, a, faites, prochaine, attente };
+  });
+  const utiles = ctx.mesTaches.filter((x) => ouverte(x) && !x.masquee && x.source !== "À traiter");
+  const tri = (L) => [...L].sort((x, y) => String(jourDe(x)).localeCompare(String(jourDe(y))) || rangPrio(x) - rangPrio(y));
+  const enCours = tri(utiles.filter((x) => jourDe(x) && jourDe(x) <= fin));
+  const priorites = tri(utiles.filter((x) => jourDe(x) && jourDe(x) >= suivDebut && jourDe(x) <= suivFin));
+  const attente = lignes.flatMap((l) => l.attente.map((t) => ({ titre: t.titre, projet: l.p.nom })));
+  return { b, debut, fin, suivDebut, suivFin, lignes, enCours, priorites, attente };
+}
+function texteReportingManager(r) {
+  const { b } = r;
+  const l = [];
+  const nb = (n, s, p) => `${n} ${n > 1 ? p : s}`;
+  l.push(`Objet : Point hebdo · semaine du ${fmtDate(r.debut)} au ${fmtDate(r.fin)}`, "", "Bonjour,", "", "Voici mon point d'avancement de la semaine.", "", "CHIFFRES CLÉS");
+  l.push(`- Écoutes GRC : ${b.ecoutes.n}${b.ecoutes.n ? ` sur ${nb(b.ecoutes.conseillers, "conseiller", "conseillers")}` : ""}${b.ecoutes.doubles ? ` (dont ${b.ecoutes.doubles} en double écoute)` : ""}`);
+  l.push(`- Accompagnements : ${b.acc.n}${b.acc.n ? ` auprès de ${nb(b.acc.conseillers, "conseiller", "conseillers")}` : ""}`);
+  l.push(`- Formations et ateliers : ${b.form.n}${b.form.n ? `, ${nb(b.form.participants, "participant", "participants")}` : ""}`);
+  l.push(`- Tâches terminées : ${b.terminees.length}`);
+  if (r.lignes.length) {
+    l.push("", "AVANCEMENT DES PROJETS");
+    r.lignes.forEach(({ p, a, faites, prochaine }) => {
+      l.push(`- ${p.nom} (${perimetreProjet(p)}) : ${Math.round(a.taux * 100)} %, ${a.fait}/${a.n} tâches${a.jalons.length ? `, jalons ${a.jalonsFaits}/${a.jalons.length}` : ""}`);
+      faites.forEach((t) => l.push(`    réalisé : ${t.titre}${t.resultat ? ` – ${t.resultat}` : ""}`));
+      if (prochaine) l.push(`    prochaine étape : ${prochaine.titre}${prochaine.echeance ? ` (${fmtDate(prochaine.echeance)})` : ""}`);
+    });
+  }
+  const autres = b.terminees.filter((t) => !String(t.id || "").startsWith("pj"));
+  if (autres.length) {
+    l.push("", "AUTRES RÉALISATIONS");
+    autres.forEach((t) => l.push(`- ${t.titre}${libProjet(t) ? ` (${libProjet(t)})` : ""}${t.resultat ? ` : ${t.resultat}` : ""}`));
+  }
+  if (r.enCours.length) {
+    l.push("", "EN COURS");
+    r.enCours.forEach((x) => l.push(`- ${x.titre}${libProjet(x) ? ` (${libProjet(x)})` : ""}`));
+  }
+  if (r.attente.length) {
+    l.push("", "EN ATTENTE");
+    r.attente.forEach((x) => l.push(`- ${x.titre} (${x.projet})`));
+  }
+  if (r.priorites.length) {
+    l.push("", "PRIORITÉS DE LA SEMAINE PROCHAINE");
+    r.priorites.forEach((x) => l.push(`- ${x.titre}${libProjet(x) ? ` (${libProjet(x)})` : ""} · ${fmtDate(jourDe(x))}`));
+  }
+  l.push("", "Bonne journée,");
+  return l.join("\n");
+}
+function VueReportingManager({ ctx }) {
+  const h = React.createElement;
+  const auj = aujourdhui();
+  const lundiCourant = lundiTache(auj);
+  const estLundi = (/* @__PURE__ */ new Date(auj + "T12:00:00")).getDay() === 1;
+  const [lundi, setLundi] = useState(estLundi ? ajoutJours(lundiCourant, -7) : lundiCourant);
+  const debut = lundi, fin = ajoutJours(lundi, 6);
+  const r = useMemo(() => donneesReportingManager(ctx, debut, fin), [debut, ctx.taches, ctx.suiviProjets, ctx.ecoutesCol.items, ctx.suivisCol.items, ctx.sessions, ctx.mesTaches]);
+  const { b } = r;
+  const copier = async () => {
+    try {
+      await navigator.clipboard.writeText(texteReportingManager(r));
+      avertir("Point hebdo copié : colle-le dans un mail Outlook.");
+    } catch (e) {
+      avertir("Copie impossible dans ce navigateur.");
+    }
+  };
+  const imprimer = () => {
+    document.body.classList.add("imprime-bilan");
+    setTimeout(() => {
+      window.print();
+      document.body.classList.remove("imprime-bilan");
+    }, 50);
+  };
+  const liste = (L, rendu, vide) => L.length ? h("ul", { style: { margin: "6px 0 0", paddingLeft: 20 } }, L.map((x, i) => h("li", { key: i, style: { marginBottom: 4 } }, rendu(x)))) : h(Vide, null, vide);
+  const autres = b.terminees.filter((t) => !String(t.id || "").startsWith("pj"));
+  return h(React.Fragment, null,
+    h("div", { className: "actions no-print", style: { marginBottom: 14, alignItems: "center" } },
+      h("button", { className: "btn mini", onClick: () => setLundi(ajoutJours(lundi, -7)) }, "‹ Semaine précédente"),
+      h("b", { style: { margin: "0 8px" } }, "Semaine du ", fmtDate(debut), " au ", fmtDate(fin)),
+      h("button", { className: "btn mini", onClick: () => setLundi(ajoutJours(lundi, 7)) }, "Semaine suivante ›"),
+      lundi !== lundiCourant && h("button", { className: "btn mini", onClick: () => setLundi(lundiCourant) }, "Cette semaine"),
+      h("span", { style: { flex: 1 } }),
+      h("button", { className: "btn", onClick: copier }, "Copier pour un mail"),
+      h("button", { className: "btn primaire", onClick: imprimer }, "PDF / imprimer")),
+    h("div", { className: "bilan-imprimable" },
+      h("div", { className: "carte" },
+        h("h2", null, "Point hebdo · semaine du ", fmtDate(debut), " au ", fmtDate(fin)),
+        h("p", { className: "sous" }, "Repris automatiquement de tes écoutes, accompagnements, formations, projets et tâches. Rien à saisir."),
+        h("div", { className: "kpis" },
+          h(Kpi, { lib: "Écoutes GRC", val: b.ecoutes.n, det: b.ecoutes.n ? `${pl(b.ecoutes.conseillers, "conseiller")}${b.ecoutes.doubles ? ` · dont ${b.ecoutes.doubles} en double` : ""}` : "" }),
+          h(Kpi, { lib: "Accompagnements", val: b.acc.n, det: b.acc.n ? pl(b.acc.conseillers, "conseiller") : "" }),
+          h(Kpi, { lib: "Formations et ateliers", val: b.form.n, det: b.form.n ? pl(b.form.participants, "participant") : "" }),
+          h(Kpi, { lib: "Tâches terminées", val: b.terminees.length, det: b.etapes.length ? `${pl(b.etapes.length, "étape")} sur des travaux en cours` : "" }))),
+      h("div", { className: "carte" },
+        h("h2", null, "Avancement des projets"),
+        r.lignes.length ? h("table", { className: "tab" },
+          h("thead", null, h("tr", null, h("th", null, "Projet"), h("th", null, "Avancement"), h("th", null, "Réalisé cette semaine"), h("th", null, "Prochaine étape"))),
+          h("tbody", null, r.lignes.map(({ p, a, faites, prochaine }) => h("tr", { key: p.id },
+            h("td", null, h("b", null, p.nom), h("div", { className: "petit" }, perimetreProjet(p))),
+            h("td", null, Math.round(a.taux * 100), " %", h("div", { className: "petit" }, a.fait, "/", a.n, " tâches", a.jalons.length ? ` · jalons ${a.jalonsFaits}/${a.jalons.length}` : "")),
+            h("td", null, faites.length ? faites.map((t) => h("div", { key: t.id }, t.titre)) : h("span", { className: "petit" }, "—")),
+            h("td", null, prochaine ? h(React.Fragment, null, prochaine.titre, prochaine.echeance ? h("div", { className: "petit" }, fmtDate(prochaine.echeance)) : null) : h("span", { className: "petit" }, "—"))))))
+          : h(Vide, null, "Aucun projet en cours.")),
+      autres.length > 0 && h("div", { className: "carte" },
+        h("h2", null, "Autres réalisations"),
+        liste(autres, (t) => h(React.Fragment, null, t.titre, libProjet(t) ? h("span", { className: "petit" }, " · ", libProjet(t)) : null, t.resultat ? h("div", { className: "petit" }, t.resultat) : null), "")),
+      h("div", { className: "deux" },
+        h("div", { className: "carte" },
+          h("h2", null, "En cours"),
+          liste(r.enCours, (x) => h(React.Fragment, null, x.titre, libProjet(x) ? h("span", { className: "petit" }, " · ", libProjet(x)) : null), "Rien en cours sur cette semaine."),
+          r.attente.length > 0 && h(React.Fragment, null, h("h3", { style: { marginTop: 14 } }, "En attente"), liste(r.attente, (x) => h(React.Fragment, null, x.titre, h("span", { className: "petit" }, " · ", x.projet)), ""))),
+        h("div", { className: "carte" },
+          h("h2", null, "Priorités de la semaine prochaine"),
+          h("p", { className: "sous" }, "Du ", fmtDate(r.suivDebut), " au ", fmtDate(r.suivFin)),
+          liste(r.priorites, (x) => h(React.Fragment, null, x.titre, h("span", { className: "petit" }, libProjet(x) ? ` · ${libProjet(x)}` : "", " · ", fmtDate(jourDe(x)))), "Aucune échéance prévue la semaine prochaine.")))));
 }
 function VueTaches({ ctx }) {
   const { taches: doc2, enregistrerTaches, peutEditer, mesTaches } = ctx;
@@ -6597,31 +6744,186 @@ const MODELE_QMA_CONF = {
     { nom: "Taux de conformité des ventes", unite: "%", cible: "", sens: "haut" }
   ]
 };
-const MODELES_PROJET = { qmaconf: MODELE_QMA_CONF, vierge: { lib: "Projet vierge", sections: [{ nom: "À faire", taches: [] }], indicateurs: [], equipe: ["Moi"] }, qma: { ...MODELE_QMA, equipe: EQUIPE_QMA } };
+const EQUIPE_ACTION_ORANGE = ["Moi", "Chef de plateau", "Manager", "Responsable qualité", "Direction"];
+const MODELE_ACTION_FIBRE = {
+  lib: "Action insatisfaction Orange Fibre (Fast Track GRC)",
+  version: 2,
+  statut: "Terminé",
+  projet: "Orange",
+  activite: "Fibre",
+  debut: "2026-10-19",
+  equipe: EQUIPE_ACTION_ORANGE,
+  description: "Plan d'action Fast Track GRC sur l'insatisfaction des clients Fibre (appel sortant), pris en charge le 19/10/2026. Trois axes issus des verbatims : gestion du refus et qualité de la conclusion, écoute et adaptation du discours, confiance et respect des engagements. Leviers : écoutes et coachings de proximité, atelier collectif « Et si vous étiez à la place du client ? », point groupe avec les 5 réflexes, suivi post-formation (écoutes, débriefs, bonnes pratiques et verbatims positifs). Après clôture, le suivi passe au management.",
+  objectif: "Faire baisser le taux d'insatisfaction Fibre (note 1 à 3) : -3 points fin novembre (environ 7,8 %), puis tendre vers 5 % mi-décembre.",
+  sections: [
+    { nom: "Diagnostic", taches: [
+      ["Analyser les verbatims des clients insatisfaits Fibre", 0, false, "Moi", true],
+      ["Proposer le plan d'action Fast Track GRC (3 axes, leviers, paliers)", 0, true, "Moi", true]
+    ] },
+    { nom: "Formation et coaching", taches: [
+      ["Écoutes et coachings de proximité sur appels réels, feedbacks ciblés", 1, false, "Moi", true],
+      ["Atelier collectif « Et si vous étiez à la place du client ? »", 2, true, "Moi", true],
+      ["Point groupe : évolution, objectifs de novembre et 5 réflexes", 11, true, "Moi", true]
+    ] },
+    { nom: "Suivi post-formation", taches: [
+      ["Écoutes après l’atelier et débrief individuel après chaque écoute", 35, false, "Moi", true],
+      ["Partager les bonnes pratiques et les verbatims positifs des clients", 35, false, "Moi", true],
+      ["Point hebdomadaire de l'insatisfaction Fibre aux parties prenantes", 42, false, "Moi", true],
+      ["Palier fin novembre : -3 points (environ 7,8 %)", 42, true, "Moi", true]
+    ] },
+    { nom: "Clôture et passation", taches: [
+      ["Bilan avant / après (taux, causes, verbatims)", 42, false, "Moi", true],
+      ["Envoyer le mail de clôture (chef de plateau, direction et managers en copie)", 43, true, "Moi", true],
+      ["Passer le suivi au management : repères hebdomadaires et mensuels", 43, false, "Moi", true],
+      ["Palier mi-décembre (tendre vers 5 %) : atteint dès novembre, suivi par le management", 43, true, "Moi", true]
+    ] }
+  ],
+  indicateurs: [
+    { nom: "Taux d'insatisfaction Fibre (note 1 à 3)", unite: "%", cible: 5, sens: "bas", mesures: [
+      { date: "2026-10-18", valeur: 11, note: "Avant la prise en charge (01-18/10) · 10 sur 91" },
+      { date: "2026-11-30", valeur: 4.2, note: "Novembre · 7 sur 167" }
+    ] },
+    { nom: "Clients qui donnent 5/5", unite: "%", cible: "", sens: "haut", mesures: [
+      { date: "2026-10-18", valeur: 79, note: "Avant (01-18/10)" },
+      { date: "2026-11-30", valeur: 87, note: "Novembre" }
+    ] },
+    { nom: "Insatisfaits classés « posture du conseiller »", unite: "clients", cible: 0, sens: "bas", mesures: [
+      { date: "2026-10-18", valeur: 3, note: "Avant (01-18/10) · 3 sur 10" },
+      { date: "2026-11-30", valeur: 0, note: "Novembre · 0 sur 7" }
+    ] }
+  ],
+  points: [
+    { date: "2026-10-19", texte: "Prise en charge du sujet ; plan Fast Track GRC proposé." },
+    { date: "2026-12-01", texte: "Action clôturée : objectifs atteints (4,2 % en novembre, cible 5 %). Mail de clôture envoyé fin novembre / début décembre ; le suivi passe au management." }
+  ]
+};
+const MODELE_ACTION_CROSS = {
+  lib: "Action insatisfaction Orange Cross (Fast Track GRC)",
+  version: 2,
+  projet: "Orange",
+  activite: "Cross",
+  equipe: EQUIPE_ACTION_ORANGE,
+  description: "Plan d'action Fast Track GRC sur l'insatisfaction des clients Cross (activité Mobile dans les fichiers de satisfaction Orange), sur le modèle de l'action Fibre : diagnostic des verbatims, écoutes et coachings de proximité, atelier collectif, point groupe, suivi post-formation, clôture et passation au management.",
+  objectif: "Faire baisser le taux d'insatisfaction Cross (note 1 à 3) ; paliers à fixer après le diagnostic.",
+  sections: [
+    { nom: "Diagnostic", taches: [
+      ["Analyser les verbatims des clients insatisfaits Cross (causes, part du conseiller)", 3, false, "Moi", "En cours"],
+      ["Fixer les axes de travail et les paliers", 5],
+      ["Proposer le plan d'action au chef de plateau", 7, true]
+    ] },
+    { nom: "Formation et coaching", taches: [
+      ["Écoutes et coachings de proximité sur appels réels, feedbacks ciblés", 14],
+      ["Atelier collectif à partir des verbatims Cross", 14, true],
+      ["Point groupe : évolution, objectifs et réflexes", 21, true]
+    ] },
+    { nom: "Suivi post-formation", taches: [
+      ["Écoutes après l’atelier et débrief individuel après chaque écoute", 35],
+      ["Partager les bonnes pratiques et les verbatims positifs des clients", 35],
+      ["Point hebdomadaire de l'insatisfaction Cross aux parties prenantes", 42],
+      ["Premier palier atteint", 42, true]
+    ] },
+    { nom: "Clôture et passation", taches: [
+      ["Bilan avant / après (taux, causes, verbatims)", 50],
+      ["Mail de clôture aux parties prenantes", 52, true],
+      ["Passer le suivi au management", 56, false, "Chef de plateau"]
+    ] }
+  ],
+  indicateurs: [
+    { nom: "Taux d'insatisfaction Cross (note 1 à 3)", unite: "%", cible: "", sens: "bas", mesures: [
+      { date: "2026-11-30", valeur: 6.2, note: "Novembre · 373 réponses" }
+    ] },
+    { nom: "Insatisfaits classés « posture du conseiller »", unite: "clients", cible: "", sens: "bas", mesures: [] }
+  ]
+};
+const MODELE_ACTION_DEB = {
+  lib: "Action GRC Roole Débordement",
+  version: 2,
+  projet: "Roole",
+  activite: "Débordement",
+  debut: "2026-09-01",
+  equipe: ["Moi", "Manager", "Responsable qualité"],
+  description: "Action GRC sur l'activité Débordement de Roole, lancée en septembre 2026. Priorité actuelle : les 7 agents qui ont suivi l'atelier (écoutes avant formation, atelier, actions post-formation). Ensuite : élargissement aux autres agents et suivi de l'insatisfaction (satisfaction conseiller).",
+  objectif: "Faire progresser les 7 agents prioritaires sur les items GRC travaillés en atelier et faire baisser l'insatisfaction Débordement (clients peu ou pas du tout satisfaits du conseiller).",
+  sections: [
+    { nom: "Diagnostic", taches: [
+      ["Analyser la satisfaction conseiller et les verbatims Débordement", 7, false, "Moi", true],
+      ["Écoutes avant formation des 7 agents prioritaires", 21, false, "Moi", true],
+      ["Identifier les items GRC à travailler en priorité", 25, true, "Moi", true]
+    ] },
+    { nom: "Atelier (7 agents prioritaires)", taches: [
+      ["Concevoir l'atelier à partir des écoutes et des verbatims", 30, false, "Moi", true],
+      ["Animer l’atelier avec les 7 agents", 35, true, "Moi", true]
+    ] },
+    { nom: "Post-formation (7 agents)", taches: [
+      ["Écoutes post-formation des 7 agents et débrief individuel après chaque écoute", 100, false, "Moi", "En cours"],
+      ["Comparer les écoutes avant / après formation par agent", 107],
+      ["Partager les bonnes pratiques et les verbatims positifs des clients", 107],
+      ["Bilan des 7 agents prioritaires", 112, true]
+    ] },
+    { nom: "Élargissement et suivi", taches: [
+      ["Choisir les prochains agents prioritaires (insatisfaction, écoutes)", 115],
+      ["Déployer les capsules e-learning Débordement", 130],
+      ["Suivre l'insatisfaction Débordement chaque mois (causes classées)", 130],
+      ["Bilan de l’action et passation au management", 150, true]
+    ] }
+  ],
+  indicateurs: [
+    { nom: "Insatisfaction Débordement (peu ou pas du tout satisfaits du conseiller)", unite: "%", cible: "", sens: "bas", mesures: [
+      { date: "2026-06-30", valeur: 7.7, note: "Juin · 79 sur 1022" },
+      { date: "2026-07-31", valeur: 9.4, note: "Juillet · 96 sur 1018" },
+      { date: "2026-08-31", valeur: 12.3, note: "Août · 124 sur 1011" },
+      { date: "2026-10-31", valeur: 9.2, note: "Octobre · 142 sur 1538" }
+    ] },
+    { nom: "Part des insatisfaits mettant en cause le conseiller", unite: "%", cible: "", sens: "bas", mesures: [
+      { date: "2026-10-31", valeur: 30, note: "Octobre · 35 sur 116 insatisfaits avec verbatim" }
+    ] },
+    { nom: "Note GRC moyenne des 7 agents en écoute", unite: "%", cible: "", sens: "haut", mesures: [] }
+  ]
+};
+const MODELE_ACTION = {
+  lib: "Action sur une activité (modèle standard)",
+  equipe: ["Moi", "Chef de plateau", "Manager", "Responsable qualité"],
+  description: "Action déclenchée sur une activité, suivie en projet par phases : diagnostic, formation et coaching, post-formation, clôture et passation au management.",
+  objectif: "Indicateur visé, valeur de départ, cible et paliers.",
+  sections: [
+    { nom: "Diagnostic", taches: [["Analyser les verbatims et les indicateurs de l’activité", 3], ["Écoutes avant formation des agents concernés", 7], ["Fixer les axes, la cible et les paliers", 8], ["Proposer le plan d'action", 10, true]] },
+    { nom: "Formation et coaching", taches: [["Écoutes et coachings de proximité, feedbacks ciblés", 17], ["Atelier collectif", 17, true], ["Point groupe : évolution et objectifs", 24, true]] },
+    { nom: "Post-formation", taches: [["Écoutes post-formation et débrief individuel", 38], ["Partager les bonnes pratiques et les verbatims positifs", 38], ["Point hebdomadaire aux parties prenantes", 45], ["Palier intermédiaire", 45, true]] },
+    { nom: "Clôture et passation", taches: [["Bilan avant / après", 52], ["Mail de clôture", 54, true], ["Passer le suivi au management", 56]] }
+  ],
+  indicateurs: [{ nom: "Indicateur principal de l'action", unite: "%", cible: "", sens: "bas" }]
+};
+const MODELES_PROJET = { action: MODELE_ACTION, qmaconf: MODELE_QMA_CONF, fibre: MODELE_ACTION_FIBRE, cross: MODELE_ACTION_CROSS, deb: MODELE_ACTION_DEB, vierge: { lib: "Projet vierge", sections: [{ nom: "À faire", taches: [] }], indicateurs: [], equipe: ["Moi"] }, qma: { ...MODELE_QMA, equipe: EQUIPE_QMA } };
 function creerDepuisModele(cle, base) {
   const m = MODELES_PROJET[cle] || MODELES_PROJET.vierge;
-  const debut = base.debut || aujourdhui();
+  const debut = base.debut || m.debut || aujourdhui();
   const sections = m.sections.map((s) => ({ id: idP("s"), nom: s.nom, taches: s.taches }));
-  const taches = sections.flatMap((s) => s.taches.map(([titre, j, jalon, resp]) => ({ id: idP("t"), titre, sectionId: s.id, responsable: resp || "Moi", echeance: ajoutJours(debut, j), priorite: "Normale", statut: "À faire", jalon: !!jalon, description: "", sousTaches: [], commentaires: [], lien: "", dateReelle: "" })));
+  const taches = sections.flatMap((s) => s.taches.map(([titre, j, jalon, resp, fait]) => {
+    const ech = ajoutJours(debut, j);
+    const st = fait === true ? "Terminé" : typeof fait === "string" ? fait : "À faire";
+    return { id: idP("t"), titre, sectionId: s.id, responsable: resp || "Moi", echeance: ech, priorite: "Normale", statut: st, jalon: !!jalon, description: "", sousTaches: [], commentaires: [], lien: "", dateReelle: st === "Terminé" ? ech : "" };
+  }));
   const fin = base.fin || (taches.length ? taches.map((t) => t.echeance).sort().pop() : "");
   return {
     id: idP("p"),
-    nom: base.nom,
+    modele: cle,
+    modeleVersion: m.version || 1,
+    nom: base.nom || m.lib,
     description: base.description || m.description || "",
     objectif: base.objectif || m.objectif || "",
-    projet: base.projet || "",
-    activite: base.activite || "",
+    projet: base.projet || m.projet || "",
+    activite: base.activite || m.activite || "",
     commanditaire: base.commanditaire || "",
     debut,
     fin,
-    statut: "Actif",
+    statut: m.statut || "Actif",
     meteo: "Dans les temps",
     creeLe: aujourdhui(),
     sections: sections.map(({ id, nom }) => ({ id, nom })),
     taches,
     equipe: base.equipe && base.equipe.length ? [.../* @__PURE__ */ new Set(["Moi", ...base.equipe])] : m.equipe || ["Moi"],
-    indicateurs: (m.indicateurs || []).map((i) => ({ ...i, id: idP("i"), mesures: [] })),
-    points: []
+    indicateurs: (m.indicateurs || []).map((i) => ({ ...i, id: idP("i"), mesures: [...i.mesures || []] })),
+    points: [...m.points || []]
   };
 }
 function tachesDeProjets(ctx) {
@@ -6697,7 +6999,7 @@ function texteAvancement(p) {
 function FormProjet({ ctx, projet, onFermer, onEnregistrer }) {
   const neuf = !projet.id;
   const [eq, setEq] = useState("");
-  const [e, setE] = useState({ nom: "", description: "", objectif: "", projet: "", activite: "", commanditaire: "", debut: aujourdhui(), fin: "", statut: "Actif", meteo: "Dans les temps", modele: "qmaconf", ...projet, equipe: projet.equipe || EQUIPE_CONF });
+  const [e, setE] = useState({ nom: "", description: "", objectif: "", projet: "", activite: "", commanditaire: "", debut: aujourdhui(), fin: "", statut: "Actif", meteo: "Dans les temps", modele: "action", ...projet, equipe: projet.equipe || MODELE_ACTION.equipe });
   const m = (k, v) => setE((x) => ({ ...x, [k]: v }));
   const perimetres = [...ctx.projets.flatMap((p) => [`${p}|`, ...ctx.activitesDe(p).map((a) => `${p}|${a}`)])];
   const valider = () => {
@@ -6969,6 +7271,94 @@ function texteMailSuivi(p, etapes) {
   l.push("", "Bonne journée,");
   return l.join("\n");
 }
+function projetsPointHebdo(projets) {
+  const auj = aujourdhui();
+  const lundiDernier = ajoutJours(lundiTache(auj), -7);
+  const actifs = projets.filter((p) => ["Actif", "En pause"].includes(p.statut));
+  const termines = projets.filter((p) => p.statut === "Terminé" && (p.taches || []).some((t) => t.dateReelle && t.dateReelle >= lundiDernier));
+  return { actifs, termines, auj, fin7: ajoutJours(auj, 7), lundi: lundiTache(auj) >= auj ? lundiTache(auj) : ajoutJours(lundiTache(auj), 7) };
+}
+function contenuPointHebdo(projets) {
+  const { actifs, termines, auj, fin7 } = projetsPointHebdo(projets);
+  const jw = (/* @__PURE__ */ new Date(auj + "T12:00:00")).getDay();
+  const semaine = jw === 6 || jw === 0 ? ajoutJours(lundiTache(auj), 7) : lundiTache(auj);
+  const td = 'style="padding:6px 8px;border:1px solid #e5e7eb;font-size:13px"';
+  const blocs = actifs.map((p, i) => {
+    const et = etapesGantt(p);
+    const a = avancementProjet(p);
+    const enCours = et.find((e) => e.statut !== "Terminé");
+    const semaineT = (p.taches || []).filter((x) => tacheOuverteP(x) && x.echeance && x.echeance >= auj && x.echeance <= fin7).sort((x, y) => x.echeance.localeCompare(y.echeance));
+    const retards = (p.taches || []).filter(enRetardP);
+    const attente = (p.taches || []).filter((x) => x.statut === "En attente");
+    const bloq = et.filter((e) => e.blocage && e.statut !== "Terminé");
+    const img = et.some((e) => e.debut) ? dessinerGantt(p, et).toDataURL("image/png") : "";
+    return { p, et, a, enCours, semaineT, retards, attente, bloq, img, cid: `gantt${i + 1}` };
+  });
+  const ligneT = (x) => `${echapHtml(x.titre)} · ${fmtDate(x.echeance)}${estMoi(x.responsable) ? "" : ` · ${echapHtml(x.responsable)}`}`;
+  const html = (imgSrc) => `<div style="font-family:Arial,sans-serif;color:#1f2937;font-size:14px"><p>Bonjour,</p><p>Voici le point d'avancement de mes projets pour la semaine du ${fmtDate(semaine)}.</p>
+<p style="color:#4A1A6B;font-size:16px"><b>Vue d'ensemble</b></p>
+<table style="border-collapse:collapse"><tr style="background:#4A1A6B;color:#fff"><th ${td}>Projet</th><th ${td}>Périmètre</th><th ${td}>Avancement</th><th ${td}>Jalons</th><th ${td}>Météo</th><th ${td}>Retards</th></tr>
+${blocs.map((b) => `<tr><td ${td}><b>${echapHtml(b.p.nom)}</b></td><td ${td}>${echapHtml(perimetreProjet(b.p))}</td><td ${td}>${Math.round(b.a.taux * 100)} %</td><td ${td}>${b.a.jalonsFaits}/${b.a.jalons.length}</td><td ${td}>${echapHtml(b.p.meteo || "Dans les temps")}</td><td ${td}>${b.a.retard ? `<b style="color:#dc2626">${b.a.retard}</b>` : "0"}</td></tr>`).join("")}</table>
+${blocs.map((b, i) => `<p style="color:#4A1A6B;font-size:16px;margin-top:22px"><b>${i + 1}. ${echapHtml(b.p.nom)}</b></p>
+<p><b>Où on en est :</b> ${b.a.fait}/${b.a.n} tâches terminées (${Math.round(b.a.taux * 100)} %)${b.enCours ? `, étape en cours : <b>${echapHtml(b.enCours.s.nom)}</b>` : ""}${b.a.prochaine ? `. Prochaine échéance : ${echapHtml(b.a.prochaine.titre)} (${fmtDate(b.a.prochaine.echeance)})` : ""}.</p>
+${b.img ? `<p><img src="${imgSrc(b)}" alt="Diagramme de Gantt ${echapHtml(b.p.nom)}" width="720" style="max-width:100%;border:1px solid #e5e7eb"></p>` : ""}
+<p><b>Cette semaine :</b></p>${b.semaineT.length ? `<ul>${b.semaineT.map((x) => `<li>${ligneT(x)}${x.jalon ? " (jalon)" : ""}</li>`).join("")}</ul>` : "<p>Pas d’échéance cette semaine.</p>"}
+<p><b>Retards et blocages :</b></p>${b.retards.length || b.attente.length || b.bloq.length ? `<ul>${b.bloq.map((e) => `<li>⚠ ${echapHtml(e.s.nom)} : ${echapHtml(e.blocage)}</li>`).join("")}${b.retards.map((x) => `<li style="color:#dc2626">En retard : ${ligneT(x)}</li>`).join("")}${b.attente.filter((x) => !enRetardP(x)).map((x) => `<li>En attente : ${ligneT(x)}</li>`).join("")}</ul>` : "<p>Aucun.</p>"}`).join("")}
+${termines.length ? `<p style="color:#4A1A6B;font-size:16px;margin-top:22px"><b>Terminé depuis le dernier point</b></p><ul>${termines.map((p) => `<li>${echapHtml(p.nom)} : ${avancementProjet(p).fait}/${avancementProjet(p).n} tâches, projet clôturé.</li>`).join("")}</ul>` : ""}
+<p>Bonne journée,</p><p>Abdelaziz</p></div>`;
+  const texte = [
+    `Objet : Point hebdo projets – semaine du ${fmtDate(semaine).slice(0, 5)}`,
+    "",
+    "Bonjour,",
+    "",
+    `Voici le point d'avancement de mes projets pour la semaine du ${fmtDate(semaine)}.`,
+    "",
+    ...blocs.flatMap((b, i) => [`${i + 1}. ${b.p.nom} · ${Math.round(b.a.taux * 100)} % · jalons ${b.a.jalonsFaits}/${b.a.jalons.length} · ${b.p.meteo || "Dans les temps"}${b.a.retard ? ` · ${b.a.retard} en retard` : ""}`, ...b.semaineT.map((x) => `   - Cette semaine : ${x.titre} (${fmtDate(x.echeance)})`), ...b.retards.map((x) => `   - En retard : ${x.titre} (${fmtDate(x.echeance)})`), ""]),
+    "Bonne journée,",
+    "Abdelaziz"
+  ].join("\n");
+  return { blocs, html, texte, objet: `Point hebdo projets – semaine du ${fmtDate(semaine).slice(0, 5)}` };
+}
+function emlPointHebdo(c) {
+  const B = "grcpilot" + Date.now().toString(36);
+  const b64 = (s) => btoa(unescape(encodeURIComponent(s))).replace(/.{76}/g, "$&\r\n");
+  const parts = [
+    `X-Unsent: 1`,
+    `Subject: =?UTF-8?B?${btoa(unescape(encodeURIComponent(c.objet)))}?=`,
+    "MIME-Version: 1.0",
+    `Content-Type: multipart/related; boundary="${B}"`,
+    "",
+    `--${B}`,
+    "Content-Type: text/html; charset=UTF-8",
+    "Content-Transfer-Encoding: base64",
+    "",
+    b64(c.html((b) => `cid:${b.cid}`))
+  ];
+  c.blocs.filter((b) => b.img).forEach((b) => parts.push(`--${B}`, "Content-Type: image/png", "Content-Transfer-Encoding: base64", `Content-ID: <${b.cid}>`, `Content-Disposition: inline; filename="${b.cid}.png"`, "", b.img.split(",")[1].replace(/.{76}/g, "$&\r\n")));
+  parts.push(`--${B}--`, "");
+  return parts.join("\r\n");
+}
+async function copierPointHebdo(projets) {
+  const c = contenuPointHebdo(projets);
+  if (!c.blocs.length) return avertir("Aucun projet en cours.");
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([c.html((b) => b.img)], { type: "text/html" }), "text/plain": new Blob([c.texte], { type: "text/plain" }) })]);
+    avertir("Mail du point hebdo copié avec un Gantt par projet : colle-le dans Outlook. Si les images n'apparaissent pas, utilise « Brouillon Outlook (.eml) ».");
+  } catch (e) {
+    avertir("Copie impossible dans ce navigateur : utilise « Brouillon Outlook (.eml) ».");
+  }
+}
+function telechargerPointHebdo(projets) {
+  const c = contenuPointHebdo(projets);
+  if (!c.blocs.length) return avertir("Aucun projet en cours.");
+  const l = document.createElement("a");
+  l.href = URL.createObjectURL(new Blob([emlPointHebdo(c)], { type: "message/rfc822" }));
+  l.download = `Point_hebdo_projets_${aujourdhui()}.eml`;
+  document.body.appendChild(l);
+  l.click();
+  l.remove();
+  avertir("Brouillon téléchargé : ouvre le fichier .eml, il s’ouvre dans Outlook avec les Gantt ; ajoute le destinataire et envoie.");
+}
 function GanttProjet({ p, onOuvrir, maj, peutEditer, equipe }) {
   const [ouvertes, setOuvertes] = useState({});
   const auj = aujourdhui();
@@ -7206,6 +7596,34 @@ function PageProjet({ ctx, p, majProjet, supprimerProjet, retour, tacheInitiale 
     if (confirm(`Supprimer définitivement le projet « ${p.nom} » et toutes ses tâches ? (Pense à faire une sauvegarde avant.)`)) supprimerProjet(p.id);
   } }, "Supprimer le projet")));
 }
+function RoueAvancement({ taux, taille = 96, couleur = "var(--violet)", sous }) {
+  const ep = Math.max(8, Math.round(taille / 9));
+  const r = (taille - ep) / 2;
+  const c = 2 * Math.PI * r;
+  const pct = Math.round(Math.max(0, Math.min(1, taux || 0)) * 100);
+  return /* @__PURE__ */ React.createElement("svg", { width: taille, height: taille, viewBox: `0 0 ${taille} ${taille}`, role: "img", "aria-label": `Avancement ${pct} %` }, /* @__PURE__ */ React.createElement("circle", { cx: taille / 2, cy: taille / 2, r, fill: "none", stroke: "#ece8f3", strokeWidth: ep }), /* @__PURE__ */ React.createElement("circle", { cx: taille / 2, cy: taille / 2, r, fill: "none", stroke: couleur, strokeWidth: ep, strokeLinecap: pct > 0 ? "round" : "butt", strokeDasharray: `${c * pct / 100} ${c}`, transform: `rotate(-90 ${taille / 2} ${taille / 2})` }), /* @__PURE__ */ React.createElement("text", { x: "50%", y: sous ? "47%" : "50%", textAnchor: "middle", dominantBaseline: "middle", className: "roue-txt", style: { fontSize: Math.round(taille / 4.6) } }, pct, "%"), sous && /* @__PURE__ */ React.createElement("text", { x: "50%", y: "66%", textAnchor: "middle", dominantBaseline: "middle", className: "roue-sous", style: { fontSize: Math.round(taille / 9.5) } }, sous));
+}
+function couleurRoue(x, a) {
+  if (x.statut === "Terminé" || a.n && a.fait === a.n) return "#16a34a";
+  if (x.meteo === "En difficulté") return "var(--critique)";
+  if (x.meteo === "À surveiller" || a.retard) return "var(--alerte)";
+  return "var(--violet)";
+}
+function TableauBordProjets({ liste, onOuvrir }) {
+  const auj = aujourdhui();
+  const d7 = /* @__PURE__ */ new Date();
+  d7.setDate(d7.getDate() + 7);
+  const lim = isoLocal(d7);
+  const lignes = liste.map((x) => ({ x, a: avancementProjet(x) }));
+  const nT = lignes.reduce((s, l) => s + l.a.n, 0);
+  const nF = lignes.reduce((s, l) => s + l.a.fait, 0);
+  const nRet = lignes.reduce((s, l) => s + l.a.retard, 0);
+  const nAtt = lignes.reduce((s, l) => s + (l.x.taches || []).filter((t) => t.statut === "En attente").length, 0);
+  const jal7 = lignes.reduce((s, l) => s + (l.x.taches || []).filter((t) => t.jalon && tacheOuverteP(t) && t.echeance && t.echeance >= auj && t.echeance <= lim).length, 0);
+  const nVig = lignes.filter((l) => ["À surveiller", "En difficulté"].includes(l.x.meteo)).length;
+  const Chiffre = (v, lib, alerte) => /* @__PURE__ */ React.createElement("div", { className: "tdb-chiffre" + (alerte && v ? " alerte" : "") }, /* @__PURE__ */ React.createElement("b", null, v), /* @__PURE__ */ React.createElement("span", null, lib));
+  return /* @__PURE__ */ React.createElement("div", { className: "carte tdb-projets" }, /* @__PURE__ */ React.createElement("h3", null, "Tableau de bord des projets"), /* @__PURE__ */ React.createElement("div", { className: "tdb-haut" }, /* @__PURE__ */ React.createElement("div", { className: "tdb-global" }, /* @__PURE__ */ React.createElement(RoueAvancement, { taux: nT ? nF / nT : 0, taille: 104, sous: "global" }), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "lib" }, "Avancement global"), /* @__PURE__ */ React.createElement("div", { className: "det" }, nF, "/", nT, " tâches terminées"), /* @__PURE__ */ React.createElement("div", { className: "det" }, pl(liste.length, "projet")))), /* @__PURE__ */ React.createElement("div", { className: "tdb-chiffres" }, Chiffre(nRet, nRet > 1 ? "tâches en retard" : "tâche en retard", true), Chiffre(nAtt, "« En attente »", true), Chiffre(jal7, "jalons sous 7 jours"), Chiffre(nVig, "météo à surveiller ou en difficulté", true))), /* @__PURE__ */ React.createElement("div", { className: "tdb-roues" }, lignes.map(({ x, a }) => /* @__PURE__ */ React.createElement("button", { key: x.id, type: "button", className: "tdb-roue", onClick: () => onOuvrir(x), title: "Ouvrir le projet" }, /* @__PURE__ */ React.createElement(RoueAvancement, { taux: a.taux, couleur: couleurRoue(x, a), sous: `${a.fait}/${a.n}` }), /* @__PURE__ */ React.createElement("div", { className: "nom" }, x.nom), /* @__PURE__ */ React.createElement("span", { className: `meteo m${Math.max(0, METEO_PROJET.indexOf(x.meteo || "Dans les temps"))}` }, x.statut === "Terminé" ? "Terminé" : x.meteo || "Dans les temps"), /* @__PURE__ */ React.createElement("div", { className: "det" }, a.jalons.length ? `jalons ${a.jalonsFaits}/${a.jalons.length}` : "", a.jalons.length && x.fin ? " · " : "", x.fin ? `fin ${fmtDate(x.fin)}` : ""), a.retard > 0 && /* @__PURE__ */ React.createElement("b", { className: "t-retard", style: { fontSize: 12 } }, a.retard, " en retard")))));
+}
 function VueMesProjets({ ctx }) {
   const { suiviProjets: doc2, enregistrerSuiviProjets, peutEditer, projetOuvert, setProjetOuvert } = ctx;
   const [creation, setCreation] = useState(false);
@@ -7224,8 +7642,26 @@ function VueMesProjets({ ctx }) {
     ecrire(projets.filter((x) => x.id !== id));
     setProjetOuvert(null);
   } });
+  const ACTIONS = [["fibre", "Orange", "Fibre", "l’action Fibre (clôturée)"], ["cross", "Orange", "Cross", "l’action Cross"], ["deb", "Roole", "Débordement", "l’action Débordement"]];
+  const existant = (k, pr, ac) => projets.find((x) => x.modele === k || !x.modele && x.projet === pr && x.activite === ac && /insatisf|action/i.test(x.nom || ""));
+  const aFaire = ACTIONS.map(([k, pr, ac, lib]) => ({ k, lib, ex: existant(k, pr, ac) })).filter((a) => !a.ex || a.ex.modele === a.k && (a.ex.modeleVersion || 1) < (MODELES_PROJET[a.k].version || 1));
+  const manquants = aFaire;
+  const appliquerActions = () => {
+    const maj = aFaire.filter((a) => a.ex);
+    if (maj.length && !confirm(`Mettre à jour ${maj.map((a) => a.lib).join(", ")} ? Le projet est recréé avec les informations à jour ; tes modifications faites dans ce projet seront remplacées.`)) return;
+    let liste = [...projets];
+    aFaire.forEach((a) => {
+      const np = creerDepuisModele(a.k, {});
+      if (a.ex) {
+        np.id = a.ex.id;
+        liste = liste.map((x) => x.id === a.ex.id ? np : x);
+      } else liste.push(np);
+    });
+    ecrire(liste);
+    avertir("Projets mis à jour.");
+  };
   const L = projets.filter((x) => filtre === "tous" || (filtre === "encours" ? ["Actif", "En pause"].includes(x.statut) : ["Terminé", "Annulé"].includes(x.statut)));
-  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "actions", style: { marginBottom: 14, alignItems: "center" } }, peutEditer && /* @__PURE__ */ React.createElement("button", { className: "btn primaire", onClick: () => setCreation(true) }, /* @__PURE__ */ React.createElement(Icone, { nom: "plus", taille: 15 }), " Nouveau projet"), /* @__PURE__ */ React.createElement("div", { className: "seg", style: { marginLeft: "auto" } }, [["encours", "En cours"], ["termines", "Terminés"], ["tous", "Tous"]].map(([k, lib]) => /* @__PURE__ */ React.createElement("button", { key: k, className: filtre === k ? "on" : "", onClick: () => setFiltre(k) }, lib)))), !L.length ? /* @__PURE__ */ React.createElement(Vide, null, projets.length ? "Aucun projet dans ce filtre." : "Aucun projet pour l'instant. Crée ton premier projet : le modèle « Déploiement d'un outil qualité (QMA) » prépare les étapes et les tâches.") : /* @__PURE__ */ React.createElement("div", { className: "projets-grille" }, L.map((x) => {
+  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "actions", style: { marginBottom: 14, alignItems: "center" } }, peutEditer && /* @__PURE__ */ React.createElement("button", { className: "btn primaire", onClick: () => setCreation(true) }, /* @__PURE__ */ React.createElement(Icone, { nom: "plus", taille: 15 }), " Nouveau projet"), projets.some((x) => ["Actif", "En pause"].includes(x.statut)) && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => copierPointHebdo(projets), title: "Un mail avec la vue d'ensemble et le Gantt de chaque projet" }, "Mail du point hebdo"), /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => telechargerPointHebdo(projets), title: "Brouillon Outlook avec les Gantt en images" }, "Brouillon Outlook (.eml)")), /* @__PURE__ */ React.createElement("div", { className: "seg", style: { marginLeft: "auto" } }, [["encours", "En cours"], ["termines", "Terminés"], ["tous", "Tous"]].map(([k, lib]) => /* @__PURE__ */ React.createElement("button", { key: k, className: filtre === k ? "on" : "", onClick: () => setFiltre(k) }, lib)))), peutEditer && manquants.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "bandeau info", style: { marginBottom: 14 } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1 } }, /* @__PURE__ */ React.createElement("b", null, "Actions en projet :"), " ", aFaire.some((a) => !a.ex) ? "ajoute" : "mets à jour", " ", aFaire.map((a) => a.lib).join(", "), " dans tes projets, avec les phases, les échéances et les indicateurs déjà préparés."), /* @__PURE__ */ React.createElement("button", { className: "btn primaire", onClick: appliquerActions }, aFaire.some((a) => a.ex) ? "Mettre à jour" : "Ajouter", " (", aFaire.length, ")")), L.length > 0 && /* @__PURE__ */ React.createElement(TableauBordProjets, { liste: L, onOuvrir: (x) => setProjetOuvert({ id: x.id }) }), !L.length ? /* @__PURE__ */ React.createElement(Vide, null, projets.length ? "Aucun projet dans ce filtre." : "Aucun projet pour l'instant. Chaque action déclenchée sur une activité se suit ici en projet : le modèle « Action sur une activité » prépare les phases et les échéances.") : /* @__PURE__ */ React.createElement("div", { className: "projets-grille" }, L.map((x) => {
     const a = avancementProjet(x);
     return /* @__PURE__ */ React.createElement("button", { key: x.id, className: "carte projet-carte", onClick: () => setProjetOuvert({ id: x.id }) }, /* @__PURE__ */ React.createElement("div", { className: "actions", style: { alignItems: "baseline" } }, /* @__PURE__ */ React.createElement("b", { className: "projet-nom" }, x.nom), x.statut !== "Actif" && /* @__PURE__ */ React.createElement(Badge, { s: x.statut === "Terminé" ? "Réalisé" : x.statut }), /* @__PURE__ */ React.createElement("span", { className: `meteo m${METEO_PROJET.indexOf(x.meteo || "Dans les temps")}`, style: { marginLeft: "auto" } }, x.meteo || "Dans les temps")), /* @__PURE__ */ React.createElement("div", { className: "petit" }, perimetreProjet(x), x.fin ? ` · fin prévue le ${fmtDate(x.fin)}` : ""), /* @__PURE__ */ React.createElement("div", { className: "barre-fond", style: { margin: "10px 0 6px" } }, /* @__PURE__ */ React.createElement("i", { style: { width: `${Math.round(a.taux * 100)}%`, background: "var(--violet)" } }), /* @__PURE__ */ React.createElement("span", null, Math.round(a.taux * 100), " %")), /* @__PURE__ */ React.createElement("div", { className: "petit" }, a.fait, "/", a.n, " tâches", a.jalons.length ? ` · jalons ${a.jalonsFaits}/${a.jalons.length}` : "", a.retard ? /* @__PURE__ */ React.createElement(React.Fragment, null, " · ", /* @__PURE__ */ React.createElement("b", { className: "t-retard" }, a.retard, " en retard")) : ""), a.prochaine && /* @__PURE__ */ React.createElement("div", { className: "petit", style: { marginTop: 4 } }, "Prochaine : ", a.prochaine.titre, " · ", fmtDate(a.prochaine.echeance)));
   })), creation && /* @__PURE__ */ React.createElement(FormProjet, { ctx, projet: {}, onFermer: () => setCreation(false), onEnregistrer: (e) => {
