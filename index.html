@@ -3697,7 +3697,7 @@ function VueComptesRendus({ ctx }) {
   const q = norm(recherche);
   const lignes = tous.filter((l) => (!agent || l.nom === agent) && (!q || norm([l.nom, ...CR_RUBRIQUES.map(([k]) => l.s.cr[k])].join(" ")).includes(q)));
   const exporter = () => exporterCSV("Comptes_rendus_coaching", ["Date", "Agent", "Projet", "Activité", "Type", ...CR_RUBRIQUES.map(([, l]) => l)], lignes.map((l) => [fmtDate(l.quand), l.nom, l.s.projet, l.s.activite, typeDe(l.s), ...CR_RUBRIQUES.map(([k]) => l.s.cr[k] || "")]));
-  const premiere = (t) => String(t || "").split("\n").map((x) => x.replace(/^[–\-•\s]+/, "").trim()).filter(Boolean)[0] || "—";
+  const premiere = (t) => String(t || "").split("\n").map((x) => x.replace(/^[–\-•\d.\s]+/, "").trim()).filter((x) => x && !/:\s*$/.test(x))[0] || "—";
   return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "barre-outils", style: { display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", marginBottom: 12 } }, /* @__PURE__ */ React.createElement(Choix, { valeur: agent, onChange: setAgent, options: agents, vide: "Tous les agents", style: { maxWidth: 240 } }), /* @__PURE__ */ React.createElement("input", { className: "input", style: { maxWidth: 260 }, value: recherche, onChange: (e) => setRecherche(e.target.value), placeholder: "Rechercher (axe, engagement…)", "aria-label": "Rechercher dans les comptes rendus" }), /* @__PURE__ */ React.createElement("span", { className: "petit" }, lignes.length, " compte", lignes.length > 1 ? "s" : "", " rendu", lignes.length > 1 ? "s" : ""), /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }), /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: exporter, disabled: !lignes.length }, /* @__PURE__ */ React.createElement(Icone, { nom: "telecharger", taille: 15 }), " Exporter (Excel)")), !lignes.length ? /* @__PURE__ */ React.createElement("p", { className: "petit" }, "Aucun compte rendu sur cette sélection. Remplis la partie « Compte rendu » d'un accompagnement pour qu'il apparaisse ici.") : /* @__PURE__ */ React.createElement("table", { className: "tab" }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", null, "Date"), /* @__PURE__ */ React.createElement("th", null, "Agent"), /* @__PURE__ */ React.createElement("th", null, "Type"), /* @__PURE__ */ React.createElement("th", null, "Axe travaillé"), /* @__PURE__ */ React.createElement("th", null, "Engagement"), /* @__PURE__ */ React.createElement("th", null))), /* @__PURE__ */ React.createElement("tbody", null, lignes.map((l) => /* @__PURE__ */ React.createElement("tr", { key: l.s.id }, /* @__PURE__ */ React.createElement("td", { style: { whiteSpace: "nowrap" } }, fmtDate(l.quand)), /* @__PURE__ */ React.createElement("td", null, /* @__PURE__ */ React.createElement("b", null, l.nom), /* @__PURE__ */ React.createElement("div", { className: "petit" }, [l.s.projet, l.s.activite].filter(Boolean).join(" · "))), /* @__PURE__ */ React.createElement("td", null, typeDe(l.s)), /* @__PURE__ */ React.createElement("td", null, premiere(l.s.cr.axes)), /* @__PURE__ */ React.createElement("td", null, premiere(l.s.cr.engagement)), /* @__PURE__ */ React.createElement("td", { style: { whiteSpace: "nowrap", textAlign: "right" } }, /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => copierCR(mailCR(l.s, l.nom)) }, "Copier"), " ", /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => creerSuivi(l.s) }, "Ouvrir")))))));
 }
 function VueSuivi({ ctx, typeFixe }) {
@@ -3763,7 +3763,14 @@ function VueSuivi({ ctx, typeFixe }) {
     if (d.toutAppel && Object.keys(items).length) {
       const ec = { grilleId: gr ? gr.id : "", conseillerId: d.conseillerId, projet, activite, date: d.date || aujourdhui(), reference: String(d.reference || "").trim(), evaluateur: d.responsable || ref.formateurs[0] || "", mode: d.type === "Double écoute" ? MODES_ECOUTE[1] : MODES_ECOUTE[0], items, commentaires, observations: (d.commentaire || "").trim(), action: (d.partage || "").trim() };
       try {
-        if (ecouteId && ecoutesCol.items.some((e) => e.id === ecouteId)) await ecoutesCol.modifier(ecouteId, ec);
+        const ecExist = ecouteId && ecoutesCol.items.find((e) => e.id === ecouteId);
+        if (ecExist) {
+          if (ecExist.pointsPositifs || ecExist.axes) {
+            delete ec.observations;
+            delete ec.action;
+          }
+          await ecoutesCol.modifier(ecouteId, ec);
+        }
         else ecouteId = await ecoutesCol.ajouter({ ...ec, ordre: Date.now() });
       } catch (e) {
         return avertir("Enregistrement de l’écoute impossible : " + e.message);
