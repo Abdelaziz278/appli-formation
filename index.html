@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- GRC Pilot · version du 07/12/2026 (v27) : tableau de bord des projets avec roues d'avancement -->
+<!-- GRC Pilot · version du 21/12/2026 : Mon activité, cocher / décaler / annuler toutes les tâches -->
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
@@ -6378,13 +6378,13 @@ function tachesAutomatiques(ctx) {
     t.push(...tachesDeProjets(ctx));
   } catch (e) {
   }
-  return t.map((x) => ({ ...x, auto: true, demandeur: "", priorite: x.prioriteProjet || "Normale", jourPrevu: "", statut: x.fait ? "Terminé" : "À faire", dateReelle: x.faitLe || "" }));
+  return t.map((x) => ({ ...x, auto: true, demandeur: "", priorite: x.prioriteProjet || "Normale", jourPrevu: "", statut: x.annulee ? "Annulé" : x.fait ? "Terminé" : "À faire", dateReelle: x.faitLe || "" }));
 }
 function toutesLesTaches(ctx, doc2) {
   const prefs = doc2.auto || {};
   const auto = tachesAutomatiques(ctx).map((x) => {
     const p = prefs[x.cle] || {};
-    return { ...x, masquee: !!p.masquee, echeanceOrigine: x.echeance, echeance: !x.fait && p.reporteeAu ? p.reporteeAu : x.echeance };
+    return { ...x, masquee: !!p.masquee && !p.annulee, annulee: x.annulee || !!p.annulee && !x.fait, echeanceOrigine: x.echeance, echeance: !x.fait && p.reporteeAu ? p.reporteeAu : x.echeance };
   });
   const man = (doc2.liste || []).map((t) => {
     const x = normaliserTache(t);
@@ -6429,7 +6429,7 @@ function LigneTache({ x, actions, compacte, deplacable, carte }) {
   return /* @__PURE__ */ React.createElement("div", { className: `tache ${carte ? "tcarte" : ""} ${x.fait || x.annulee ? "faite" : ""} ${enRetard(x) ? "retard" : ""} ${x.priorite === "Haute" && ouverte(x) ? "prio" : ""}`, draggable: deplacable && !x.auto && ouverte(x), onDragStart: (e) => {
     e.dataTransfer.setData("text/plain", x.id);
     e.dataTransfer.effectAllowed = "move";
-  } }, carte && /* @__PURE__ */ React.createElement("div", { className: "bandes" }, /* @__PURE__ */ React.createElement("i", { style: { background: coulCat } }), proj && /* @__PURE__ */ React.createElement("i", { style: { background: couleurDe(x.projet) } }), x.priorite === "Haute" && ouverte(x) && /* @__PURE__ */ React.createElement("i", { style: { background: "#dc2626" } })), /* @__PURE__ */ React.createElement("div", { className: "tache-ligne" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", className: "rond", checked: x.fait, disabled: x.auto || x.annulee, "aria-label": x.fait ? "Remettre à faire" : "Marquer comme terminé", title: x.auto ? "Se coche toute seule quand c'est réalisé dans son module" : "", onChange: () => actions.basculer(x) }), /* @__PURE__ */ React.createElement("div", { className: "tache-corps" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "tache-titre", onClick: () => x.auto ? x.ouvrir() : actions.modifier(x) }, x.titre), /* @__PURE__ */ React.createElement("div", { className: "tache-meta" }, cat && /* @__PURE__ */ React.createElement(Puce, { texte: x.auto ? `⚡ ${cat}` : cat, couleur: coulCat, titre: x.auto ? "Rappelée automatiquement par l'outil" : "Catégorie" }), proj && /* @__PURE__ */ React.createElement(Puce, { texte: proj, couleur: couleurDe(x.projet) }), x.priorite === "Haute" && ouverte(x) && /* @__PURE__ */ React.createElement(Puce, { texte: "Priorité haute", couleur: "#dc2626" }), ["En cours", "En attente", "Annulé"].includes(x.statut) && !carte && /* @__PURE__ */ React.createElement(Puce, { texte: x.statut, couleur: "#d97706" })), /* @__PURE__ */ React.createElement("div", { className: "tache-pied" }, j && /* @__PURE__ */ React.createElement("span", { className: `tache-date ${enRetard(x) ? "t-retard" : ""}` }, /* @__PURE__ */ React.createElement(Icone, { nom: "calendrier", taille: 12 }), " ", j === auj ? "Aujourd'hui" : fmtDate(j).slice(0, 5), x.echeance && x.jourPrevu && x.echeance !== x.jourPrevu ? ` → ${fmtDate(x.echeance).slice(0, 5)}` : "", enRetard(x) ? " · en retard" : ""), x.fait && x.dateReelle && /* @__PURE__ */ React.createElement("span", null, "✓ ", fmtDate(x.dateReelle).slice(0, 5)), (x.etapes || []).length > 0 && /* @__PURE__ */ React.createElement("span", { title: "Étapes réalisées" }, "◔ ", x.etapes.length), x.auto && x.echeanceOrigine && x.echeanceOrigine !== x.echeance && /* @__PURE__ */ React.createElement("span", null, "reportée"), !compacte && !carte && (x.detail || x.resultat) && /* @__PURE__ */ React.createElement("span", { className: "tache-detail" }, x.detail || x.resultat), !x.auto && x.demandeur && x.demandeur !== "Moi" && /* @__PURE__ */ React.createElement(Avatar, { nom: x.demandeur, taille: 20 }))), actions.peutEditer && /* @__PURE__ */ React.createElement("div", { className: "tache-actions" }, ouverte(x) && !carte && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn mini", onClick: () => actions.reporter(x, ajoutJours(auj, 1)), title: "Replanifier à demain" }, "Demain"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "icone-btn", "aria-label": x.auto ? "Retirer de ma liste" : "Supprimer la tâche", title: x.auto ? "Retirer de ma liste" : "Supprimer", onClick: supprimer }, /* @__PURE__ */ React.createElement(Icone, { nom: "poubelle", taille: 15 })), ouverte(x) && /* @__PURE__ */ React.createElement("button", { type: "button", className: "icone-btn", "aria-label": "Plus d'actions", onClick: () => setMenu(!menu) }, "⋯"), menu && /* @__PURE__ */ React.createElement("div", { className: "tache-menu", onMouseLeave: () => setMenu(false) }, /* @__PURE__ */ React.createElement("label", { className: "petit" }, "Replanifier au ", /* @__PURE__ */ React.createElement("input", { type: "date", className: "input", value: date, onChange: (e) => {
+  } }, carte && /* @__PURE__ */ React.createElement("div", { className: "bandes" }, /* @__PURE__ */ React.createElement("i", { style: { background: coulCat } }), proj && /* @__PURE__ */ React.createElement("i", { style: { background: couleurDe(x.projet) } }), x.priorite === "Haute" && ouverte(x) && /* @__PURE__ */ React.createElement("i", { style: { background: "#dc2626" } })), /* @__PURE__ */ React.createElement("div", { className: "tache-ligne" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", className: "rond", checked: x.fait, disabled: x.annulee || !actions.peutEditer || x.auto && !(actions.cochable && actions.cochable(x)) && !x.ouvrir, "aria-label": x.fait ? "Remettre à faire" : "Marquer comme terminé", title: x.auto && !(actions.cochable && actions.cochable(x)) ? "Ouvre la fiche pour la compléter" : "", onChange: () => actions.basculer(x) }), /* @__PURE__ */ React.createElement("div", { className: "tache-corps" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "tache-titre", onClick: () => x.auto ? x.ouvrir() : actions.modifier(x) }, x.titre), /* @__PURE__ */ React.createElement("div", { className: "tache-meta" }, cat && /* @__PURE__ */ React.createElement(Puce, { texte: x.auto ? `⚡ ${cat}` : cat, couleur: coulCat, titre: x.auto ? "Rappelée automatiquement par l'outil" : "Catégorie" }), proj && /* @__PURE__ */ React.createElement(Puce, { texte: proj, couleur: couleurDe(x.projet) }), x.priorite === "Haute" && ouverte(x) && /* @__PURE__ */ React.createElement(Puce, { texte: "Priorité haute", couleur: "#dc2626" }), ["En cours", "En attente", "Annulé"].includes(x.statut) && !carte && /* @__PURE__ */ React.createElement(Puce, { texte: x.statut, couleur: "#d97706" })), /* @__PURE__ */ React.createElement("div", { className: "tache-pied" }, j && /* @__PURE__ */ React.createElement("span", { className: `tache-date ${enRetard(x) ? "t-retard" : ""}` }, /* @__PURE__ */ React.createElement(Icone, { nom: "calendrier", taille: 12 }), " ", j === auj ? "Aujourd'hui" : fmtDate(j).slice(0, 5), x.echeance && x.jourPrevu && x.echeance !== x.jourPrevu ? ` → ${fmtDate(x.echeance).slice(0, 5)}` : "", enRetard(x) ? " · en retard" : ""), x.fait && x.dateReelle && /* @__PURE__ */ React.createElement("span", null, "✓ ", fmtDate(x.dateReelle).slice(0, 5)), (x.etapes || []).length > 0 && /* @__PURE__ */ React.createElement("span", { title: "Étapes réalisées" }, "◔ ", x.etapes.length), x.auto && x.echeanceOrigine && x.echeanceOrigine !== x.echeance && /* @__PURE__ */ React.createElement("span", null, "reportée"), !compacte && !carte && (x.detail || x.resultat) && /* @__PURE__ */ React.createElement("span", { className: "tache-detail" }, x.detail || x.resultat), !x.auto && x.demandeur && x.demandeur !== "Moi" && /* @__PURE__ */ React.createElement(Avatar, { nom: x.demandeur, taille: 20 }))), actions.peutEditer && /* @__PURE__ */ React.createElement("div", { className: "tache-actions" }, ouverte(x) && !carte && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn mini", onClick: () => actions.reporter(x, ajoutJours(auj, 1)), title: "Replanifier à demain" }, "Demain"), ouverte(x) && React.createElement("button", { type: "button", className: "btn mini", "aria-expanded": menu, onClick: () => setMenu(!menu), title: "Choisir une nouvelle date" }, "Décaler ▾"), ouverte(x) && !carte && actions.annuler && React.createElement("button", { type: "button", className: "btn mini", onClick: () => actions.annuler(x), title: "Annuler la tâche" }, "Annuler"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "icone-btn", "aria-label": x.auto ? "Retirer de ma liste" : "Supprimer la tâche", title: x.auto ? "Retirer de ma liste" : "Supprimer", onClick: supprimer }, /* @__PURE__ */ React.createElement(Icone, { nom: "poubelle", taille: 15 })), menu && /* @__PURE__ */ React.createElement("div", { className: "tache-menu", onMouseLeave: () => setMenu(false) }, /* @__PURE__ */ React.createElement("label", { className: "petit" }, "Décaler au ", /* @__PURE__ */ React.createElement("input", { type: "date", className: "input", value: date, onChange: (e) => {
     setDate(e.target.value);
     if (e.target.value) {
       actions.reporter(x, e.target.value);
@@ -6438,7 +6438,13 @@ function LigneTache({ x, actions, compacte, deplacable, carte }) {
   } })), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn mini", onClick: () => {
     actions.reporter(x, ajoutJours(auj, 1));
     setMenu(false);
-  } }, "Demain"), !x.auto && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn mini", onClick: () => {
+  } }, "Demain"), React.createElement("button", { type: "button", className: "btn mini", onClick: () => {
+    actions.reporter(x, ajoutJours(auj, 7));
+    setMenu(false);
+  } }, "Dans une semaine"), carte && actions.annuler && React.createElement("button", { type: "button", className: "btn mini", onClick: () => {
+    setMenu(false);
+    actions.annuler(x);
+  } }, "Annuler la tâche"), !x.auto && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn mini", onClick: () => {
     actions.modifier(x);
     setMenu(false);
   } }, "Modifier / noter une étape")))));
@@ -6798,14 +6804,58 @@ function VueTaches({ ctx }) {
   const majListe = (fn) => ecrire({ liste: fn(doc2.liste || []) });
   const prefAuto = (cle, p) => ecrire({ auto: { ...doc2.auto || {}, [cle]: { ...(doc2.auto || {})[cle] || {}, ...p } } });
   const nouvelleId = () => "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const typeAuto = (x) => x.auto ? String(x.cle || "").split(":")[0] : "";
+  const idAuto = (x) => String(x.cle || "").split(":")[1] || "";
+  const majTacheProjet = async (x, fn) => {
+    const [, pid, tid] = String(x.cle).split(":");
+    const d = ctx.suiviProjets || SUIVI_PROJETS_DEFAUT;
+    const projets = (d.projets || []).map((p) => p.id !== pid ? p : { ...p, taches: (p.taches || []).map((t) => t.id === tid ? fn({ ...t, commentaires: t.commentaires || [] }) : t) });
+    try {
+      await ctx.enregistrerSuiviProjets({ ...SUIVI_PROJETS_DEFAUT, ...d, projets });
+    } catch (e) {
+      avertir("Enregistrement impossible : " + e.message);
+    }
+  };
+  const garde = (pr) => Promise.resolve(pr).catch((e) => avertir("Enregistrement impossible : " + e.message));
   const actions = {
     peutEditer,
+    cochable: (x) => !x.auto || ["projet", "action"].includes(typeAuto(x)),
     basculer: (x) => {
-      if (x.auto) return;
-      const fait = x.statut !== "Terminé";
-      majListe((l) => l.map((t) => t.id === x.id ? { ...normaliserTache(t), statut: fait ? "Terminé" : "À faire", dateReelle: fait ? auj : "", modifieLe: auj } : t));
+      if (x.annulee) return;
+      if (!x.auto) {
+        const fait = x.statut !== "Terminé";
+        return majListe((l) => l.map((t) => t.id === x.id ? { ...normaliserTache(t), statut: fait ? "Terminé" : "À faire", dateReelle: fait ? auj : "", modifieLe: auj } : t));
+      }
+      const ty = typeAuto(x);
+      if (ty === "projet") return majTacheProjet(x, (t) => x.fait ? { ...t, statut: "À faire", dateReelle: "", annulee: false } : { ...t, statut: "Terminé", dateReelle: auj, annulee: false });
+      if (ty === "action") return garde(ctx.actionsCol.modifier(idAuto(x), x.fait ? { statut: "En cours", dateRealisation: "" } : { statut: "Réalisé", dateRealisation: auj }));
+      if (x.ouvrir) x.ouvrir();
     },
-    reporter: (x, d) => x.auto ? prefAuto(x.cle, { reporteeAu: d }) : majListe((l) => l.map((t) => t.id === x.id ? { ...normaliserTache(t), jourPrevu: d, modifieLe: auj } : t)),
+    reporter: (x, d) => {
+      if (!d) return;
+      if (!x.auto) return majListe((l) => l.map((t) => {
+        if (t.id !== x.id) return t;
+        const n = normaliserTache(t);
+        return { ...n, jourPrevu: d, echeance: n.echeance && n.echeance < d ? d : n.echeance, modifieLe: auj };
+      }));
+      const ty = typeAuto(x);
+      const p = (doc2.auto || {})[x.cle] || {};
+      if (p.reporteeAu && ["projet", "action", "suivi"].includes(ty)) prefAuto(x.cle, { reporteeAu: "" });
+      if (ty === "projet") return majTacheProjet(x, (t) => ({ ...t, echeance: d, debut: t.debut && t.debut > d ? d : t.debut, commentaires: [...t.commentaires, { date: auj, texte: `Décalée${t.echeance ? ` du ${fmtDate(t.echeance)}` : ""} au ${fmtDate(d)} (Mon activité)` }] }));
+      if (ty === "action") return garde(ctx.actionsCol.modifier(idAuto(x), { echeance: d }));
+      if (ty === "suivi") return garde(ctx.suivisCol.modifier(idAuto(x), { datePrevue: d }));
+      prefAuto(x.cle, { reporteeAu: d });
+    },
+    annuler: (x) => {
+      if (!confirm(`Annuler « ${x.titre} » ?
+Elle sort de ta to-do et ne compte pas comme réalisée.`)) return;
+      if (!x.auto) return majListe((l) => l.map((t) => t.id === x.id ? { ...normaliserTache(t), statut: "Annulé", modifieLe: auj } : t));
+      const ty = typeAuto(x);
+      if (ty === "projet") return majTacheProjet(x, (t) => ({ ...t, statut: "Terminé", annulee: true, dateReelle: auj, commentaires: [...t.commentaires, { date: auj, texte: "Annulée depuis Mon activité" }] }));
+      if (ty === "action") return garde(ctx.actionsCol.modifier(idAuto(x), { statut: "Annulé" }));
+      if (ty === "session") return garde(ctx.sessionsCol.modifier(idAuto(x), { statut: "Annulée" }));
+      prefAuto(x.cle, { annulee: true });
+    },
     masquer: (x) => prefAuto(x.cle, { masquee: true }),
     modifier: (x) => setEdition(x),
     supprimer: (x) => {
@@ -7204,7 +7254,8 @@ function tachesDeProjets(ctx) {
     echeance: t.echeance || "",
     projet: p.projet || TRANSV,
     activite: p.activite || "",
-    fait: t.statut === "Terminé",
+    fait: t.statut === "Terminé" && !t.annulee,
+    annulee: !!t.annulee,
     faitLe: t.dateReelle || "",
     source: "Projet",
     categorie: "Autre",
@@ -7300,7 +7351,7 @@ function DetailTacheProjet({ p, tache, responsables, onFermer, onEnregistrer, on
   const [st, setSt] = useState("");
   const [com, setCom] = useState("");
   const [ajouts, setAjouts] = useState([]);
-  const m = (k, v) => setE((x) => ({ ...x, [k]: v, ...k === "statut" && v === "Terminé" && !x.dateReelle ? { dateReelle: aujourdhui() } : {}, ...k === "statut" && v !== "Terminé" ? { dateReelle: "" } : {} }));
+  const m = (k, v) => setE((x) => ({ ...x, [k]: v, ...k === "statut" ? { annulee: false } : {}, ...k === "statut" && v === "Terminé" && !x.dateReelle ? { dateReelle: aujourdhui() } : {}, ...k === "statut" && v !== "Terminé" ? { dateReelle: "" } : {} }));
   const ajouterST = () => {
     if (!st.trim()) return;
     m("sousTaches", [...e.sousTaches, { id: idP("st"), texte: st.trim(), fait: false }]);
@@ -7343,7 +7394,7 @@ function LigneTacheProjet({ t, p, onOuvrir, onStatut, onResp, onSupprimer, equip
   return /* @__PURE__ */ React.createElement("div", { className: `ptache ${carte ? "carte-k" : ""} ${t.statut === "Terminé" ? "faite" : ""} ${enRetardP(t) ? "retard" : ""}`, draggable: carte && peutEditer, onDragStart: (e) => {
     e.dataTransfer.setData("text/plain", t.id);
     e.dataTransfer.effectAllowed = "move";
-  } }, carte && /* @__PURE__ */ React.createElement("div", { className: "bandes" }, /* @__PURE__ */ React.createElement("i", { style: { background: couleurDe(sec || "x") } }), t.jalon && /* @__PURE__ */ React.createElement("i", { style: { background: "#E4007C" } }), t.priorite === "Haute" && tacheOuverteP(t) && /* @__PURE__ */ React.createElement("i", { style: { background: "#dc2626" } })), /* @__PURE__ */ React.createElement("div", { className: "tache-ligne" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", className: "rond", checked: t.statut === "Terminé", disabled: !peutEditer, "aria-label": t.statut === "Terminé" ? "Remettre à faire" : "Marquer comme terminé", onChange: () => onStatut(t, t.statut === "Terminé" ? "À faire" : "Terminé") }), /* @__PURE__ */ React.createElement("div", { className: "tache-corps" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "tache-titre", onClick: () => onOuvrir(t) }, t.jalon && /* @__PURE__ */ React.createElement("span", { className: "jalon", title: "Jalon" }, "◆ "), t.titre), /* @__PURE__ */ React.createElement("div", { className: "tache-meta" }, sec && /* @__PURE__ */ React.createElement(Puce, { texte: sec, couleur: couleurDe(sec) }), t.echeance && /* @__PURE__ */ React.createElement("span", { className: `tache-date ${enRetardP(t) ? "t-retard" : ""}` }, /* @__PURE__ */ React.createElement(Icone, { nom: "calendrier", taille: 12 }), " ", fmtDate(t.echeance), enRetardP(t) ? " · en retard" : ""), t.statut === "Terminé" && t.dateReelle && /* @__PURE__ */ React.createElement("span", null, "terminé le ", fmtDate(t.dateReelle)), ["En cours", "En attente"].includes(t.statut) && !carte && /* @__PURE__ */ React.createElement("span", { className: "etiq encours" }, t.statut), t.priorite === "Haute" && tacheOuverteP(t) && /* @__PURE__ */ React.createElement("span", { className: "etiq prio" }, "Priorité haute"), /* @__PURE__ */ React.createElement("span", { className: "resp" }, /* @__PURE__ */ React.createElement(Avatar, { nom: t.responsable || "Moi", taille: 20 }), peutEditer && onResp ? /* @__PURE__ */ React.createElement("select", { className: "resp-sel", "aria-label": "Responsable", title: "Responsable de la tâche", value: t.responsable || "Moi", onChange: (e) => onResp(t, e.target.value) }, [.../* @__PURE__ */ new Set([...equipe || [], t.responsable || "Moi"])].map((r) => /* @__PURE__ */ React.createElement("option", { key: r, value: r }, r)), /* @__PURE__ */ React.createElement("option", { value: "__autre" }, "+ Ajouter une personne…")) : /* @__PURE__ */ React.createElement("span", null, t.responsable || "Moi")), st.length > 0 && /* @__PURE__ */ React.createElement("span", null, "☑ ", st.filter((s) => s.fait).length, "/", st.length), (t.commentaires || []).length > 0 && /* @__PURE__ */ React.createElement("span", null, "💬 ", t.commentaires.length))), peutEditer && onSupprimer && /* @__PURE__ */ React.createElement("div", { className: "tache-actions" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "icone-btn", "aria-label": "Supprimer la tâche", title: "Supprimer", onClick: () => {
+  } }, carte && /* @__PURE__ */ React.createElement("div", { className: "bandes" }, /* @__PURE__ */ React.createElement("i", { style: { background: couleurDe(sec || "x") } }), t.jalon && /* @__PURE__ */ React.createElement("i", { style: { background: "#E4007C" } }), t.priorite === "Haute" && tacheOuverteP(t) && /* @__PURE__ */ React.createElement("i", { style: { background: "#dc2626" } })), /* @__PURE__ */ React.createElement("div", { className: "tache-ligne" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", className: "rond", checked: t.statut === "Terminé", disabled: !peutEditer, "aria-label": t.statut === "Terminé" ? "Remettre à faire" : "Marquer comme terminé", onChange: () => onStatut(t, t.statut === "Terminé" ? "À faire" : "Terminé") }), /* @__PURE__ */ React.createElement("div", { className: "tache-corps" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "tache-titre", onClick: () => onOuvrir(t) }, t.jalon && /* @__PURE__ */ React.createElement("span", { className: "jalon", title: "Jalon" }, "◆ "), t.titre), /* @__PURE__ */ React.createElement("div", { className: "tache-meta" }, sec && /* @__PURE__ */ React.createElement(Puce, { texte: sec, couleur: couleurDe(sec) }), t.echeance && /* @__PURE__ */ React.createElement("span", { className: `tache-date ${enRetardP(t) ? "t-retard" : ""}` }, /* @__PURE__ */ React.createElement(Icone, { nom: "calendrier", taille: 12 }), " ", fmtDate(t.echeance), enRetardP(t) ? " · en retard" : ""), t.statut === "Terminé" && t.dateReelle && /* @__PURE__ */ React.createElement("span", null, t.annulee ? "annulée le " : "terminé le ", fmtDate(t.dateReelle)), ["En cours", "En attente"].includes(t.statut) && !carte && /* @__PURE__ */ React.createElement("span", { className: "etiq encours" }, t.statut), t.priorite === "Haute" && tacheOuverteP(t) && /* @__PURE__ */ React.createElement("span", { className: "etiq prio" }, "Priorité haute"), /* @__PURE__ */ React.createElement("span", { className: "resp" }, /* @__PURE__ */ React.createElement(Avatar, { nom: t.responsable || "Moi", taille: 20 }), peutEditer && onResp ? /* @__PURE__ */ React.createElement("select", { className: "resp-sel", "aria-label": "Responsable", title: "Responsable de la tâche", value: t.responsable || "Moi", onChange: (e) => onResp(t, e.target.value) }, [.../* @__PURE__ */ new Set([...equipe || [], t.responsable || "Moi"])].map((r) => /* @__PURE__ */ React.createElement("option", { key: r, value: r }, r)), /* @__PURE__ */ React.createElement("option", { value: "__autre" }, "+ Ajouter une personne…")) : /* @__PURE__ */ React.createElement("span", null, t.responsable || "Moi")), st.length > 0 && /* @__PURE__ */ React.createElement("span", null, "☑ ", st.filter((s) => s.fait).length, "/", st.length), (t.commentaires || []).length > 0 && /* @__PURE__ */ React.createElement("span", null, "💬 ", t.commentaires.length))), peutEditer && onSupprimer && /* @__PURE__ */ React.createElement("div", { className: "tache-actions" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "icone-btn", "aria-label": "Supprimer la tâche", title: "Supprimer", onClick: () => {
     if (confirm(`Supprimer la tâche « ${t.titre} » ?`)) onSupprimer(t.id);
   } }, /* @__PURE__ */ React.createElement(Icone, { nom: "poubelle", taille: 15 })))));
 }
@@ -7733,7 +7784,7 @@ function PageProjet({ ctx, p, majProjet, supprimerProjet, retour, tacheInitiale 
   };
   const maj = (fn) => majProjet(p.id, fn);
   const majTache = (id, champs) => maj((x) => ({ ...x, taches: x.taches.map((t) => t.id === id ? { ...t, ...champs } : t) }));
-  const changerStatut = (t, s) => majTache(t.id, { statut: s, dateReelle: s === "Terminé" ? t.dateReelle || aujourdhui() : "" });
+  const changerStatut = (t, s) => majTache(t.id, { statut: s, annulee: false, dateReelle: s === "Terminé" ? t.dateReelle || aujourdhui() : "" });
   const enregistrerTache = (e) => {
     maj((x) => ({ ...x, equipe: [.../* @__PURE__ */ new Set([...x.equipe || ["Moi"], e.responsable || "Moi"])], taches: e.id ? x.taches.map((t) => t.id === e.id ? { ...t, ...e } : t) : [...x.taches, { ...e, id: idP("t") }] }));
     setEdition(null);
