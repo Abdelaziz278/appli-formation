@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- GRC Pilot · version du 22/12/2026 : détracteurs analysés par la CQ (import, liste de veille, priorités par conseiller) -->
+<!-- GRC Pilot · version du 22/12/2026 (2) : détracteurs CQ, éléments GRC relevés dans les commentaires de la CQ -->
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
@@ -1268,6 +1268,60 @@ const enteteDetracteurs = (l) => {
   }
   return -1;
 };
+const THEMES_GRC_CQ = [
+  ["Prise de congé", /prise de cong|conge (non )?personnal|expeditive|au revoir/],
+  ["Expression de la disponibilité future", /dispo(nibilite)? futur/],
+  ["Validation de la compréhension", /comprehension|clarte (des|de l)|clarte$/],
+  ["Vérification des besoins non exprimés", /besoins? non exprim|autres? demandes?/],
+  ["Écoute active", /ecoute active/],
+  ["Maîtrise de l’échange", /interruption|interromp|coupe(r)? la parole|blanc|silence/],
+  ["Clarté du discours", /discours|formulation|jugement|tics? de langage/],
+  ["Empathie et maîtrise de soi", /empathi|agacement|soupir|insatisfaction|posture|desamorc/],
+  ["Voix et rythme", /intonn?ation|\bton\b|voix|rythme|debit/],
+  ["Annonce d’une réponse négative", /reponse negative|annonce du refus/],
+  ["Explication et orientation", /delai|prochaines? etapes|information incomplete|valoris|explication|orientation|erreur d'info/],
+  ["Reformulation", /reformul/],
+  ["Questionnement", /questionn/],
+  ["Accompagnement personnalisé", /personnalis/],
+  ["Accueil chaleureux et présentation", /accueil|presentation/]
+];
+const THEME_PROCESS = "Process / hors GRC", THEME_A_CLASSER = "À classer";
+const PROCESS_CQ = /historis|rgpd|telephone|identi\w{0,3}cation du contrat|envoi (de|du) doc|respect du process|process|\bmaj\b|mise a jour|coordonnees|adresse|type de contrat|transfert|rappel|saisie/;
+const segmentAxesCQ = (texte) => {
+  const t = String(texte || "");
+  const m = t.match(/axes? d'am[eé]lioration[s]?\s*:?\s*([\s\S]*)$/i);
+  if (m) return m[1];
+  let prof = 0, debut = -1, dernier = "";
+  for (let i = 0; i < t.length; i++) {
+    if (t[i] === "(") {
+      if (prof === 0) debut = i;
+      prof++;
+    } else if (t[i] === ")" && prof > 0) {
+      prof--;
+      if (prof === 0 && debut >= 0) dernier = t.slice(debut + 1, i);
+    }
+  }
+  return dernier.length >= 8 ? dernier : "";
+};
+const themesDeFragment = (f) => {
+  const n = norm(f);
+  let th = THEMES_GRC_CQ.filter(([, re]) => re.test(n)).map(([k]) => k);
+  if (th.includes("Prise de congé")) th = th.filter((k) => k !== "Accompagnement personnalisé");
+  if (!th.length && PROCESS_CQ.test(n)) th = [THEME_PROCESS];
+  return th.length ? th : [THEME_A_CLASSER];
+};
+const extraireAxesCQ = (texte) => {
+  const seg = segmentAxesCQ(texte);
+  if (!seg) return [];
+  const viaAxes = /axes? d'am/i.test(String(texte || ""));
+  const frags = seg.split(/[,+;]|\s-\s/).map((x) => x.replace(/^[\s.:]+|[\s.]+$/g, "").replace(/\s+/g, " ").trim()).filter((x) => x.length > 2);
+  const out = [];
+  frags.forEach((f) => themesDeFragment(f).forEach((k) => out.push({ texte: f, theme: k })));
+  if (!viaAxes && out.every((x) => x.theme === THEME_A_CLASSER)) return [];
+  if (out.some((x) => x.theme === "Prise de congé")) return out.filter((x) => !(x.theme === "Accompagnement personnalisé" && norm(x.texte) === "personnalisation"));
+  return out;
+};
+const themesGrcDe = (axes) => [...new Set((axes || []).map((a) => a.theme).filter((k) => k && k !== THEME_PROCESS && k !== THEME_A_CLASSER))];
 const ORIGINES_DET = ["Conseiller", "Hors conseiller", "Non précisée"];
 const origineDeValeur = (v) => {
   const t = norm(v);
@@ -1307,7 +1361,7 @@ async function lireDetracteurs(wb, nomFichier) {
   const cas = base.map((r) => {
     let origine = origineDeValeur(r.responsabilite);
     if (!origine && origines.length) origine = marques.has(cleO(r)) || !principales.length ? "Conseiller" : "Hors conseiller";
-    return { ...r, origine: origine || "Non précisée" };
+    return { ...r, origine: origine || "Non précisée", axes: extraireAxesCQ(r.commentaire) };
   });
   const nc = cas.filter((x) => x.origine === "Conseiller").length;
   const refs = cas.map((x) => x.reference).filter(Boolean);
@@ -1321,7 +1375,7 @@ async function lireDetracteurs(wb, nomFichier) {
     doublons,
     noms: [],
     periode: { du: "", au: "" },
-    resume: [pl(cas.length, "détracteur"), `${nc} attribué${nc > 1 ? "s" : ""} au conseiller`, doublons.length ? `référence en double : ${doublons.join(", ")}` : ""].filter(Boolean)
+    resume: [pl(cas.length, "détracteur"), `${cas.filter((x) => themesGrcDe(x.axes).length).length} avec un élément GRC relevé par la CQ`, `${nc} attribué${nc > 1 ? "s" : ""} au conseiller`, doublons.length ? `référence en double : ${doublons.join(", ")}` : ""].filter(Boolean)
   };
 }
 async function analyserFichier(fichier) {
@@ -2864,7 +2918,9 @@ function Outil({ user, modeLocalInitial, lectureSeule = false }) {
       const c = x.conseillerId && parId[x.conseillerId] || parCle[(x.projet || "") + "|" + cleNom(x.conseiller || "")] || null;
       const ecs = (refsEc[String(x.reference || "").trim()] || []).filter((e) => !c || e.conseillerId === c.id);
       const ec = x.ecouteId && ecoutesCol.items.find((e) => e.id === x.ecouteId) || ecs[0] || null;
-      return { ...x, conseillerId: c ? c.id : "", nomAffiche: c ? c.nom : x.conseiller || "—", ecoute: ec, aEcouter: x.origine === "Conseiller" && !ec && !x.traite };
+      const axes = Array.isArray(x.axes) ? x.axes : extraireAxesCQ(x.commentaire);
+      const themes = themesGrcDe(axes);
+      return { ...x, axes, themes, aClasser: axes.filter((a) => a.theme === THEME_A_CLASSER).length, conseillerId: c ? c.id : "", nomAffiche: c ? c.nom : x.conseiller || "—", ecoute: ec, aEcouter: themes.length > 0 && !ec && !x.traite };
     });
   }, [detracteursCol.items, ecoutesCol.items, parId, parCle]);
   const importerDetracteurs = async (a, projet, activite) => {
@@ -2877,8 +2933,13 @@ function Outil({ user, modeLocalInitial, lectureSeule = false }) {
     for (const [i, r] of a.cas.entries()) {
       const c = parCle[projet + "|" + cleNom(r.conseiller)];
       if (!c && r.conseiller) inconnus.add(r.conseiller);
-      const doc = { projet, activite, mois, source: "CQ", fichier: a.fichier, importeLe: Date.now(), numero: i + 1, categorie: r.categorie, verbatim: r.verbatim, commentaire: r.commentaire, reference: r.reference, satisfaction: r.satisfaction, conseiller: r.conseiller, conseillerId: c ? c.id : "", origine: r.origine, retourProd: r.retourProd || "", dateAppel: r.date || "", refDouble: (a.doublons || []).includes(r.reference) };
+      const doc = { projet, activite, mois, source: "CQ", fichier: a.fichier, importeLe: Date.now(), numero: i + 1, categorie: r.categorie, verbatim: r.verbatim, commentaire: r.commentaire, reference: r.reference, satisfaction: r.satisfaction, conseiller: r.conseiller, conseillerId: c ? c.id : "", origine: r.origine, retourProd: r.retourProd || "", dateAppel: r.date || "", refDouble: (a.doublons || []).includes(r.reference), axes: r.axes || extraireAxesCQ(r.commentaire) };
       const ex = existants[cleD(doc)];
+      if (ex && ex.axesModifies) delete doc.axes;
+      if (ex && ex.refCorrigee) {
+        delete doc.reference;
+        delete doc.refDouble;
+      }
       if (ex) {
         await detracteursCol.modifier(ex.id, doc);
         maj++;
@@ -2888,7 +2949,8 @@ function Outil({ user, modeLocalInitial, lectureSeule = false }) {
       }
     }
     const nc = a.cas.filter((x) => x.origine === "Conseiller").length;
-    return `${projet} · ${activite} · ${libMois(mois)} : ${pl(a.cas.length, "détracteur")} analysé${a.cas.length > 1 ? "s" : ""} par la CQ, ${nc} attribué${nc > 1 ? "s" : ""} au conseiller (${ajout} ajouté${ajout > 1 ? "s" : ""}${maj ? `, ${maj} mis à jour` : ""}).${inconnus.size ? ` Non reconnu${inconnus.size > 1 ? "s" : ""} dans la liste des agents : ${[...inconnus].join(", ")}.` : ""}${(a.doublons || []).length ? ` Référence en double à vérifier avec la CQ : ${a.doublons.join(", ")}.` : ""}`;
+    const ng = a.cas.filter((x) => themesGrcDe(x.axes).length).length;
+    return `${projet} · ${activite} · ${libMois(mois)} : ${pl(a.cas.length, "détracteur")} analysé${a.cas.length > 1 ? "s" : ""} par la CQ, ${ng} avec un élément GRC relevé, ${nc} attribué${nc > 1 ? "s" : ""} au conseiller (${ajout} ajouté${ajout > 1 ? "s" : ""}${maj ? `, ${maj} mis à jour` : ""}).${inconnus.size ? ` Non reconnu${inconnus.size > 1 ? "s" : ""} dans la liste des agents : ${[...inconnus].join(", ")}.` : ""}${(a.doublons || []).length ? ` Référence en double à vérifier avec la CQ : ${a.doublons.join(", ")}.` : ""}`;
   };
   const nomDe = (id) => (parId[id] || {}).nom || "Agent supprimé";
   const lireJson = (t, defaut) => {
@@ -3010,7 +3072,7 @@ function Outil({ user, modeLocalInitial, lectureSeule = false }) {
     }
     if (ar && ar.aClasser.length) t.push({ date: "", texte: `${pl(ar.aClasser.length, "verbatim")} ${ar.aClasser.length > 1 ? "négatifs" : "négatif"} à classer`, vue: "retours" });
     const detAE = detracteurs.filter((x) => x.aEcouter && ok(x));
-    if (detAE.length) t.push({ date: "", texte: `${pl(detAE.length, "détracteur")} attribué${detAE.length > 1 ? "s" : ""} au conseiller par la CQ, à écouter`, vue: "detracteurs" });
+    if (detAE.length) t.push({ date: "", texte: `${pl(detAE.length, "détracteur")} avec un élément GRC relevé par la CQ, à écouter`, vue: "detracteurs" });
     if (conflits.size) t.push({ date: "", texte: `${conflits.size} sessions se chevauchent pour un même formateur`, vue: "planning" });
     let ds = "";
     try {
@@ -3644,7 +3706,7 @@ function Outil({ user, modeLocalInitial, lectureSeule = false }) {
     ecoutes: ["Évaluations", "J'évalue ici mes écoutes, à froid ou en double écoute, avec la grille GRC"],
     qualite: ["Écoutes qualité", "Analyse des évaluations du service qualité"],
     retours: ["SATCLI", "Analyse de l'enquête de satisfaction client et des verbatims"],
-  detracteurs: ["Détracteurs CQ", "Appels de détracteurs écoutés par le contrôle qualité : part attribuée au conseiller, liste de veille et priorités d'écoute"],
+  detracteurs: ["Détracteurs CQ", "Verbatims SATCLI écoutés par la CQ : éléments GRC relevés dans ses commentaires, liste de veille et priorités d'écoute"],
     carto: ["Cartographies", "Groupes de niveau et agents prioritaires, toutes sources croisées"],
     coaching: ["Coaching", "Mes coachings de proximité, agent par agent"],
     dispositif: ["Dispositif coaching", "Les conseillers prioritaires, leurs 2 objectifs, les séances et les indicateurs du plan"],
@@ -4434,55 +4496,70 @@ function VueQualite({ ctx }) {
   ] }), /* @__PURE__ */ React.createElement("div", { className: "deux" }, /* @__PURE__ */ React.createElement("div", { className: "carte" }, /* @__PURE__ */ React.createElement("h2", null, "La part GRC dans les écarts"), /* @__PURE__ */ React.createElement("table", { className: "tab" }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", null, "Type d'écart"), /* @__PURE__ */ React.createElement("th", { className: "num" }, "Écarts"), /* @__PURE__ */ React.createElement("th", { className: "num" }, "Part"), /* @__PURE__ */ React.createElement("th", null, "Qui agit ?"))), /* @__PURE__ */ React.createElement("tbody", null, aq.parts.map((p) => /* @__PURE__ */ React.createElement("tr", { key: p.lib }, /* @__PURE__ */ React.createElement("td", null, p.lib), /* @__PURE__ */ React.createElement("td", { className: "num" }, p.n), /* @__PURE__ */ React.createElement("td", { className: "num" }, p100(p.part, 0)), /* @__PURE__ */ React.createElement("td", null, p.qui)))))), /* @__PURE__ */ React.createElement("div", { className: "carte" }, /* @__PURE__ */ React.createElement("h2", null, "Impact des écarts GRC sur la note"), /* @__PURE__ */ React.createElement("table", { className: "tab" }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", null, "Écarts GRC sur l'appel"), /* @__PURE__ */ React.createElement("th", { className: "num" }, "Appels"), /* @__PURE__ */ React.createElement("th", { className: "num" }, "Part"), /* @__PURE__ */ React.createElement("th", { className: "num" }, "Note moyenne"), /* @__PURE__ */ React.createElement("th", { className: "num" }, "Écart"))), /* @__PURE__ */ React.createElement("tbody", null, aq.impact.map((t) => /* @__PURE__ */ React.createElement("tr", { key: t.lib }, /* @__PURE__ */ React.createElement("td", null, t.lib), /* @__PURE__ */ React.createElement("td", { className: "num" }, t.n), /* @__PURE__ */ React.createElement("td", { className: "num" }, p100(t.part, 0)), /* @__PURE__ */ React.createElement("td", { className: "num" }, p100(t.note)), /* @__PURE__ */ React.createElement("td", { className: "num" }, t.lib === "Aucun" ? "—" : pts(t.ecart)))))))), /* @__PURE__ */ React.createElement("div", { className: "carte" }, /* @__PURE__ */ React.createElement("h2", null, "Poids des axes GRC"), /* @__PURE__ */ React.createElement("table", { className: "tab" }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", null, "Axe GRC"), /* @__PURE__ */ React.createElement("th", null, "Écarts"), /* @__PURE__ */ React.createElement("th", { className: "num" }, "Poids dans les écarts GRC"), /* @__PURE__ */ React.createElement("th", null, "Module de formation"))), /* @__PURE__ */ React.createElement("tbody", null, aq.axes.map((a) => /* @__PURE__ */ React.createElement("tr", { key: a.axe }, /* @__PURE__ */ React.createElement("td", null, /* @__PURE__ */ React.createElement("b", null, a.axe)), /* @__PURE__ */ React.createElement("td", { className: "barre" }, /* @__PURE__ */ React.createElement(Barre, { v: a.ecarts, max: Math.max(...aq.axes.map((x) => x.ecarts)), texte: a.ecarts })), /* @__PURE__ */ React.createElement("td", { className: "num" }, p100(a.poids, 0)), /* @__PURE__ */ React.createElement("td", null, a.module || "—")))))), /* @__PURE__ */ React.createElement("div", { className: "carte" }, /* @__PURE__ */ React.createElement("h2", null, "Les items GRC qui pèsent"), /* @__PURE__ */ React.createElement("p", { className: "sous" }, "Au moins 10 écarts. Priorité 1 = fréquent (au moins 5 % des écarts GRC) et pénalisant (au moins 10 points perdus) ; 2 = fréquent ; 3 = rare mais pénalisant ; 4 = secondaire."), /* @__PURE__ */ React.createElement("div", { className: "tab-wrap" }, /* @__PURE__ */ React.createElement("table", { className: "tab" }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", null, "Item GRC"), /* @__PURE__ */ React.createElement("th", null, "Axe"), /* @__PURE__ */ React.createElement("th", { className: "num" }, "Écarts"), /* @__PURE__ */ React.createElement("th", { className: "num" }, "Poids"), /* @__PURE__ */ React.createElement("th", { className: "num" }, "Points perdus"), /* @__PURE__ */ React.createElement("th", { className: "num" }, "Conseillers"), /* @__PURE__ */ React.createElement("th", null, "Priorité"))), /* @__PURE__ */ React.createElement("tbody", null, grc.map((i) => /* @__PURE__ */ React.createElement("tr", { key: i.nom }, /* @__PURE__ */ React.createElement("td", null, i.remarque), /* @__PURE__ */ React.createElement("td", null, i.famille), /* @__PURE__ */ React.createElement("td", { className: "num" }, i.ecarts), /* @__PURE__ */ React.createElement("td", { className: "num" }, p100(i.poids)), /* @__PURE__ */ React.createElement("td", { className: "num" }, fr(i.perdus, 1)), /* @__PURE__ */ React.createElement("td", { className: "num" }, i.conseillers), /* @__PURE__ */ React.createElement("td", null, i.priorite)))))))), onglet === "conseillers" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "actions", style: { marginBottom: 14 } }, /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }), /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: exporterC }, /* @__PURE__ */ React.createElement(Icone, { nom: "telecharger", taille: 15 }), " Exporter")), /* @__PURE__ */ React.createElement("div", { className: "carte" }, /* @__PURE__ */ React.createElement("div", { className: "tab-wrap" }, /* @__PURE__ */ React.createElement("table", { className: "tab" }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement(ThC, { cle: "rang", classe: "num" }, "Rang"), /* @__PURE__ */ React.createElement(ThC, { cle: "nom" }, "Conseiller"), /* @__PURE__ */ React.createElement(ThC, { cle: "groupe", classe: "centre" }, "Groupe"), /* @__PURE__ */ React.createElement(ThC, { cle: "n", classe: "num", desc: true }, "Écoutes"), /* @__PURE__ */ React.createElement(ThC, { cle: "note", classe: "num", desc: true }, "Note qualité"), /* @__PURE__ */ React.createElement(ThC, { cle: "ajustee", classe: "num", desc: true }, "Note ajustée"), /* @__PURE__ */ React.createElement(ThC, { cle: "pctEcart", classe: "num", desc: true }, "Appels avec écart GRC"), /* @__PURE__ */ React.createElement("th", null, "Principal écart GRC"), /* @__PURE__ */ React.createElement(ThC, { cle: "statut" }, "Statut"))), /* @__PURE__ */ React.createElement("tbody", null, tConseillers.map((c) => /* @__PURE__ */ React.createElement("tr", { key: c.k }, /* @__PURE__ */ React.createElement("td", { className: "num" }, c.rang || "–"), /* @__PURE__ */ React.createElement("td", null, /* @__PURE__ */ React.createElement("button", { className: "lien-nom", onClick: () => ouvrirFiche(c.k) }, c.nom)), /* @__PURE__ */ React.createElement("td", { className: "centre" }, /* @__PURE__ */ React.createElement(Groupe, { g: c.groupe })), /* @__PURE__ */ React.createElement("td", { className: "num" }, c.n), /* @__PURE__ */ React.createElement("td", { className: "num" }, p100(c.note)), /* @__PURE__ */ React.createElement("td", { className: "num" }, p100(c.ajustee), " ", c.controle === "À confirmer" && /* @__PURE__ */ React.createElement(Badge, { s: "À confirmer" })), /* @__PURE__ */ React.createElement("td", { className: "num" }, p100(c.pctEcart, 0)), /* @__PURE__ */ React.createElement("td", null, c.principal), /* @__PURE__ */ React.createElement("td", null, /* @__PURE__ */ React.createElement(Badge, { s: c.statut }))))))), /* @__PURE__ */ React.createElement("p", { className: "petit", style: { marginTop: 10 } }, "Statut (au moins ", SEUILS.qStatut, " écoutes) : note significativement différente de la moyenne de l'équipe. Note ajustée : corrigée de la sévérité moyenne de chaque évaluateur ; « à confirmer » quand elle s'écarte de 2 points ou plus de la note brute."))));
 }
 function VueDetracteurs({ ctx }) {
-  const { detracteurs, detracteursCol, ok, dansPeriode, peutEditer, creerEcoute, setVue, ecoutesCol, filtres } = ctx;
+  const { detracteurs, detracteursCol, ok, dansPeriode, peutEditer, creerEcoute, setVue, ecoutesCol, grilleDe } = ctx;
   const h = React.createElement;
-  const [onglet, setOnglet] = useState("veille");
+  const [onglet, setOnglet] = useState("grc");
   const [fOrig, setFOrig] = useState("");
+  const [fTheme, setFTheme] = useState("");
   const [ouvert, setOuvert] = useState(null);
   const liste = detracteurs.filter((x) => ok(x) && dansPeriode(x.mois + "-01"));
-  if (!detracteurs.some(ok)) return h("div", { className: "carte" }, h("h2", null, "Détracteurs analysés par la CQ"), h("p", { className: "sous" }, "Aucun fichier de la CQ pour ce périmètre. Importe le fichier mensuel des détracteurs (onglets « Tous les retours » et « Origine cc » pour Roole) depuis Import / export : l'outil le reconnaît tout seul."), peutEditer && h("button", { className: "btn primaire", onClick: () => setVue("donnees") }, "Importer un fichier"));
-  const n = liste.length, cc = liste.filter((x) => x.origine === "Conseiller"), hors = liste.filter((x) => x.origine === "Hors conseiller");
-  const ecoutes = cc.filter((x) => x.ecoute), aEc = cc.filter((x) => x.aEcouter);
+  if (!detracteurs.some(ok)) return h("div", { className: "carte" }, h("h2", null, "Détracteurs écoutés par la CQ"), h("p", { className: "sous" }, "Aucun fichier de la CQ pour ce périmètre. La CQ écoute les détracteurs SATCLI et commente chaque appel : importe son fichier mensuel depuis Import / export, l'outil le reconnaît tout seul et relève les éléments GRC dans ses commentaires."), peutEditer && h("button", { className: "btn primaire", onClick: () => setVue("donnees") }, "Importer un fichier"));
+  const n = liste.length, avecGrc = liste.filter((x) => x.themes.length), cc = liste.filter((x) => x.origine === "Conseiller");
+  const aEc = liste.filter((x) => x.aEcouter).sort((a, b) => (b.origine === "Conseiller") - (a.origine === "Conseiller") || b.themes.length - a.themes.length);
+  const ecoutes = avecGrc.filter((x) => x.ecoute);
+  const aClasser = liste.reduce((t, x) => t + x.aClasser, 0);
   const mois = [...new Set(liste.map((x) => x.mois))].sort();
+  const pct = (a, b) => b ? p100(a / b, 0) : "—";
+  const parTheme = {};
+  liste.forEach((x) => x.themes.forEach((k) => {
+    const o = parTheme[k] = parTheme[k] || { k, cas: 0, cc: 0, noms: new Set() };
+    o.cas++;
+    if (x.origine === "Conseiller") o.cc++;
+    o.noms.add(x.nomAffiche);
+  }));
+  const themes = Object.values(parTheme).sort((a, b) => b.cas - a.cas || a.k.localeCompare(b.k));
+  const fragsDe = (k) => liste.flatMap((x) => x.axes.filter((a) => a.theme === k).map((a) => a.texte));
+  const process = fragsDe(THEME_PROCESS), nonClasses = fragsDe(THEME_A_CLASSER);
   const parCat = {};
   liste.forEach((x) => {
     const k = x.categorie || "Sans catégorie";
-    const o = parCat[k] = parCat[k] || { cat: k, n: 0, cc: 0 };
+    const o = parCat[k] = parCat[k] || { cat: k, n: 0, cc: 0, grc: 0 };
     o.n++;
     if (x.origine === "Conseiller") o.cc++;
+    if (x.themes.length) o.grc++;
   });
-  const cats = Object.values(parCat).sort((a, b) => b.n - a.n || b.cc - a.cc);
+  const cats = Object.values(parCat).sort((a, b) => b.n - a.n);
   const parCons = {};
   liste.forEach((x) => {
     const k = x.conseillerId || "x:" + cleNom(x.conseiller || "");
-    const o = parCons[k] = parCons[k] || { k, id: x.conseillerId, nom: x.nomAffiche, n: 0, cc: 0, aEc: 0, cats: [], mois: new Set() };
+    const o = parCons[k] = parCons[k] || { k, id: x.conseillerId, nom: x.nomAffiche, n: 0, cc: 0, grc: 0, aEc: 0, th: {} };
     o.n++;
-    o.mois.add(x.mois);
-    if (x.origine === "Conseiller") {
-      o.cc++;
-      if (x.categorie) o.cats.push(x.categorie);
-    }
+    if (x.origine === "Conseiller") o.cc++;
+    if (x.themes.length) o.grc++;
     if (x.aEcouter) o.aEc++;
+    x.themes.forEach((t) => o.th[t] = (o.th[t] || 0) + 1);
   });
   const derniereEcoute = (id) => {
     const t = ecoutesCol.items.filter((e) => e.conseillerId === id).map((e) => e.dateEcoute || e.date).filter(Boolean).sort();
     return t[t.length - 1] || "";
   };
-  const cons = Object.values(parCons).map((o) => {
-    const der = o.id ? derniereEcoute(o.id) : "";
-    const prio = o.aEc > 0 || o.cc >= 2 ? "Prioritaire" : o.cc === 1 ? "À suivre" : "Veille normale";
-    return { ...o, der, prio, nbMois: o.mois.size };
-  }).sort((a, b) => ["Prioritaire", "À suivre", "Veille normale"].indexOf(a.prio) - ["Prioritaire", "À suivre", "Veille normale"].indexOf(b.prio) || b.cc - a.cc || b.n - a.n || a.nom.localeCompare(b.nom));
-  const top = cats.filter((c) => c.cat !== "Sans catégorie").slice(0, 3);
-  const pct = (a, b) => b ? p100(a / b, 0) : "—";
-  const ecouter = (x) => creerEcoute({ conseillerId: x.conseillerId, projet: x.projet, activite: x.activite, reference: x.reference, motif: "Suite à un écart", motifDetail: `Détracteur CQ ${libMois(x.mois)}${x.categorie ? ` : ${x.categorie}` : ""}` });
-  const veille = (o) => creerEcoute({ conseillerId: o.id, projet: liste[0].projet, activite: liste[0].activite, motif: "Veille de routine" });
-  const marquer = async (x, v) => {
+  const ORDRE = ["Prioritaire", "À suivre", "Veille normale"];
+  const cons = Object.values(parCons).map((o) => ({ ...o, der: o.id ? derniereEcoute(o.id) : "", prio: o.aEc > 0 ? "Prioritaire" : o.grc > 0 ? "À suivre" : "Veille normale", cibles: Object.entries(o.th).sort((a, b) => b[1] - a[1]).map(([t, v]) => v > 1 ? `${t} (${v})` : t) })).sort((a, b) => ORDRE.indexOf(a.prio) - ORDRE.indexOf(b.prio) || b.aEc - a.aEc || b.grc - a.grc || a.nom.localeCompare(b.nom));
+  const grille = liste[0] && grilleDe ? grilleDe(liste[0].projet, liste[0].activite) : null;
+  const optionsThemes = [...new Set([...(grille && grille.items ? grille.items.map((it) => it.court || it.nom || it.item).filter(Boolean) : []), ...THEMES_GRC_CQ.map(([k]) => k)])].concat([THEME_PROCESS, THEME_A_CLASSER]);
+  const ecouter = (x) => creerEcoute({ conseillerId: x.conseillerId, projet: x.projet, activite: x.activite, reference: x.reference, motif: "Suite à un écart", motifDetail: `Détracteur CQ ${libMoisCourt(x.mois)} : ${x.themes.join(", ").toLowerCase()}`.slice(0, 160) });
+  const veille = (o) => creerEcoute({ conseillerId: o.id, projet: liste[0].projet, activite: liste[0].activite, motif: "Veille de routine", motifDetail: "" });
+  const ecrire = async (x, champs) => {
     try {
-      await detracteursCol.modifier(x.id, { traite: v });
+      await detracteursCol.modifier(x.id, champs);
     } catch (e) {
       avertir("Enregistrement impossible : " + e.message);
     }
+  };
+  const reclasser = (x, i, theme) => ecrire(x, { axes: x.axes.map((a, k) => k === i ? { ...a, theme } : a), axesModifies: true });
+  const corrigerRef = (x) => {
+    const r = prompt(`Référence de l'appel pour ${x.nomAffiche} (${x.categorie || "sans catégorie"}) :`, x.reference || "");
+    if (r !== null) ecrire(x, { reference: String(r).trim(), refDouble: false, refCorrigee: true });
   };
   const supprimerMois = async (m) => {
     const lot = detracteurs.filter((x) => ok(x) && x.mois === m);
@@ -4494,36 +4571,42 @@ Les écoutes déjà faites ne sont pas touchées.`)) return;
       avertir("Suppression impossible : " + e.message);
     }
   };
-  const exporter = () => exporterCSV("Detracteurs_CQ", ["Mois", "Projet", "Activité", "N°", "Conseiller", "Origine", "Catégorie", "Référence de l'appel", "Satisfaction conseiller", "Verbatim client", "Analyse de la CQ", "Retour prod", "Écouté", "Date de l'écoute"], [...liste].sort((a, b) => a.mois.localeCompare(b.mois) || (a.numero || 0) - (b.numero || 0)).map((x) => [libMois(x.mois), x.projet, x.activite, x.numero || "", x.nomAffiche, x.origine, x.categorie, x.reference, x.satisfaction, x.verbatim, x.commentaire, x.retourProd, x.ecoute ? "Oui" : x.traite ? "Traité" : "Non", x.ecoute ? fmtDate(x.ecoute.dateEcoute || x.ecoute.date) : ""]));
-  const badgeOrig = (o) => h("span", { className: `badge ${o === "Conseiller" ? "ko" : o === "Hors conseiller" ? "ok" : "attente"}` }, o === "Conseiller" ? "Conseiller" : o === "Hors conseiller" ? "Hors conseiller" : "Non précisée");
-  const detail = (x) => ouvert === x.id && h("tr", { key: x.id + "-d" }, h("td", { colSpan: 7, style: { background: "var(--fond-doux, #f7f5fb)" } }, x.verbatim && h("p", { style: { margin: "4px 0" } }, h("b", null, "Verbatim client : "), "« ", x.verbatim, " »"), x.commentaire && h("p", { style: { margin: "4px 0" } }, h("b", null, "Analyse de la CQ : "), x.commentaire), x.retourProd && h("p", { style: { margin: "4px 0" } }, h("b", null, "Retour prod : "), x.retourProd), x.refDouble && h("p", { className: "petit" }, "⚠ Cette référence apparaît sur plusieurs lignes du fichier : à vérifier avec la CQ.")));
-  const ligneCas = (x, actions) => [h("tr", { key: x.id }, h("td", { style: { whiteSpace: "nowrap" } }, libMoisCourt(x.mois)), h("td", null, h("b", null, x.nomAffiche), !x.conseillerId && h("div", { className: "petit" }, "non reconnu dans la liste des agents")), h("td", null, badgeOrig(x.origine)), h("td", null, x.categorie || "—"), h("td", null, x.reference || "—", x.refDouble && h("div", { className: "petit" }, "⚠ référence en double")), h("td", null, x.ecoute ? h("span", { className: "badge ok" }, "Écouté le ", fmtDate(x.ecoute.dateEcoute || x.ecoute.date)) : x.traite ? h("span", { className: "badge attente" }, "Traité") : x.origine === "Conseiller" ? h("span", { className: "badge ko" }, "À écouter") : "—"), h("td", { className: "num", style: { whiteSpace: "nowrap" } }, h("button", { type: "button", className: "btn mini", onClick: () => setOuvert(ouvert === x.id ? null : x.id) }, ouvert === x.id ? "Masquer" : "Détail"), actions)), detail(x)];
-  const tableCas = (t, actions) => h("div", { className: "tab-wrap" }, h("table", { className: "tab" }, h("thead", null, h("tr", null, h("th", null, "Mois"), h("th", null, "Conseiller"), h("th", null, "Origine"), h("th", null, "Catégorie"), h("th", null, "Réf. appel"), h("th", null, "Écoute"), h("th", null))), h("tbody", null, t.flatMap((x) => ligneCas(x, actions(x))))));
-  const actionsVeille = (x) => peutEditer && [" ", x.conseillerId && h("button", { type: "button", className: "btn mini primaire", onClick: () => ecouter(x) }, "Créer l'écoute"), " ", h("button", { type: "button", className: "btn mini", title: "Écouté ou traité sans fiche dans l'outil", onClick: () => marquer(x, true) }, "Marquer traité"), x.refDouble && [" ", h("button", { type: "button", className: "btn mini", onClick: () => corrigerRef(x) }, "Corriger la réf.")]];
-  const corrigerRef = async (x) => {
-    const r = prompt(`Référence de l'appel pour ${x.nomAffiche} (${x.categorie || "sans catégorie"}) :`, x.reference || "");
-    if (r === null) return;
-    try {
-      await detracteursCol.modifier(x.id, { reference: String(r).trim(), refDouble: false, refCorrigee: true });
-    } catch (e) {
-      avertir("Enregistrement impossible : " + e.message);
-    }
-  };
-  const actionsTous = (x) => peutEditer && [x.refDouble && [" ", h("button", { type: "button", className: "btn mini", onClick: () => corrigerRef(x) }, "Corriger la réf.")], x.traite && [" ", h("button", { type: "button", className: "btn mini", onClick: () => marquer(x, false) }, "Rouvrir")]];
+  const exporter = () => exporterCSV("Detracteurs_CQ", ["Mois", "Projet", "Activité", "N°", "Conseiller", "Responsabilité selon la CQ", "Catégorie", "Référence de l'appel", "Satisfaction conseiller", "Éléments GRC relevés", "Hors GRC (process)", "Verbatim client", "Commentaire de la CQ", "Écouté", "Date de l'écoute"], [...liste].sort((a, b) => a.mois.localeCompare(b.mois) || (a.numero || 0) - (b.numero || 0)).map((x) => [libMois(x.mois), x.projet, x.activite, x.numero || "", x.nomAffiche, x.origine, x.categorie, x.reference, x.satisfaction, x.themes.join(" ; "), x.axes.filter((a) => a.theme === THEME_PROCESS).map((a) => a.texte).join(" ; "), x.verbatim, x.commentaire, x.ecoute ? "Oui" : x.traite ? "Traité" : "Non", x.ecoute ? fmtDate(x.ecoute.dateEcoute || x.ecoute.date) : ""]));
+  const pastilles = (x) => x.themes.length ? h("div", { style: { display: "flex", flexWrap: "wrap", gap: 4 } }, x.themes.map((t) => h("span", { key: t, className: "badge attente" }, t))) : h("span", { className: "petit" }, x.axes.length ? "hors GRC" : "aucun axe noté");
+  const badgeOrig = (o) => h("span", { className: `badge ${o === "Conseiller" ? "ko" : o === "Hors conseiller" ? "ok" : "attente"}`, title: "Responsabilité selon la CQ" }, o);
+  const detail = (x) => ouvert === x.id && h("tr", { key: x.id + "-d" }, h("td", { colSpan: 7, style: { background: "var(--fond-doux, #f7f5fb)" } },
+    x.verbatim && h("p", { style: { margin: "4px 0" } }, h("b", null, "Verbatim SATCLI : "), "« ", x.verbatim, " »"),
+    x.commentaire && h("p", { style: { margin: "4px 0" } }, h("b", null, "Commentaire de la CQ : "), x.commentaire),
+    h("div", { style: { margin: "8px 0 4px" } }, h("b", null, "Éléments relevés dans le commentaire"), x.axesModifies && h("span", { className: "petit" }, " · classés à la main")),
+    x.axes.length ? h("table", { className: "tab" }, h("tbody", null, x.axes.map((a, i) => h("tr", { key: i }, h("td", null, a.texte), h("td", { style: { width: 300 } }, peutEditer ? h(Choix, { valeur: a.theme, onChange: (v) => reclasser(x, i, v), options: optionsThemes.includes(a.theme) ? optionsThemes : [a.theme, ...optionsThemes] }) : a.theme))))) : h("p", { className: "petit" }, "La CQ n'a pas noté d'axe d'amélioration pour cet appel."),
+    x.retourProd && h("p", { style: { margin: "4px 0" } }, h("b", null, "Retour prod : "), x.retourProd),
+    x.refDouble && h("p", { className: "petit" }, "⚠ Cette référence apparaît sur plusieurs lignes du fichier : à vérifier avec la CQ.")));
+  const ligneCas = (x, actions) => [h("tr", { key: x.id }, h("td", { style: { whiteSpace: "nowrap" } }, libMoisCourt(x.mois)), h("td", null, h("b", null, x.nomAffiche), !x.conseillerId && h("div", { className: "petit" }, "non reconnu dans la liste des agents")), h("td", null, x.categorie || "—", h("div", null, badgeOrig(x.origine))), h("td", null, pastilles(x)), h("td", null, x.reference || "—", x.refDouble && h("div", { className: "petit" }, "⚠ référence en double")), h("td", null, x.ecoute ? h("span", { className: "badge ok" }, "Écouté le ", fmtDate(x.ecoute.dateEcoute || x.ecoute.date)) : x.traite ? h("span", { className: "badge attente" }, "Traité") : x.themes.length ? h("span", { className: "badge ko" }, "À écouter") : "—"), h("td", { className: "num", style: { whiteSpace: "nowrap" } }, h("button", { type: "button", className: "btn mini", onClick: () => setOuvert(ouvert === x.id ? null : x.id) }, ouvert === x.id ? "Masquer" : "Détail"), actions)), detail(x)];
+  const tableCas = (t, actions) => h("div", { className: "tab-wrap" }, h("table", { className: "tab" }, h("thead", null, h("tr", null, h("th", null, "Mois"), h("th", null, "Conseiller"), h("th", null, "Catégorie · responsabilité CQ"), h("th", null, "Éléments GRC relevés"), h("th", null, "Réf. appel"), h("th", null, "Écoute"), h("th", null))), h("tbody", null, t.flatMap((x) => ligneCas(x, actions(x))))));
+  const actionsVeille = (x) => peutEditer && [" ", x.conseillerId && h("button", { type: "button", className: "btn mini primaire", onClick: () => ecouter(x) }, "Créer l'écoute"), " ", h("button", { type: "button", className: "btn mini", title: "Écouté ou traité sans fiche dans l'outil", onClick: () => ecrire(x, { traite: true }) }, "Marquer traité"), x.refDouble && [" ", h("button", { type: "button", className: "btn mini", onClick: () => corrigerRef(x) }, "Corriger la réf.")]];
+  const actionsTous = (x) => peutEditer && [x.refDouble && [" ", h("button", { type: "button", className: "btn mini", onClick: () => corrigerRef(x) }, "Corriger la réf.")], x.traite && [" ", h("button", { type: "button", className: "btn mini", onClick: () => ecrire(x, { traite: false }) }, "Rouvrir")]];
+  const top = themes.slice(0, 3);
   return h(React.Fragment, null,
     h(Retenir, { points: [
-      `${pl(n, "détracteur")} analysé${n > 1 ? "s" : ""} par la CQ${mois.length ? ` (${mois.map(libMois).join(", ")})` : ""} : ${cc.length} attribué${cc.length > 1 ? "s" : ""} au conseiller, soit ${pct(cc.length, n)}. C'est la part sur laquelle la formation peut agir.`,
-      hors.length > 0 && `${hors.length} hors conseiller (process, offre, outils) : à remonter à la production, sans action de formation.`,
-      top.length > 0 && `Catégories les plus fréquentes : ${top.map((c) => `${c.cat.toLowerCase()} (${c.n})`).join(" ; ")}.`,
-      cc.length > 0 && (aEc.length ? `${pl(aEc.length, "appel")} attribué${aEc.length > 1 ? "s" : ""} au conseiller ${aEc.length > 1 ? "restent" : "reste"} à écouter : c'est la liste de veille ci-dessous.` : "Tous les appels attribués au conseiller ont été écoutés ou traités.")
+      `${pl(n, "détracteur")} SATCLI écouté${n > 1 ? "s" : ""} par la CQ${mois.length ? ` (${mois.map(libMois).join(", ")})` : ""} : la CQ relève au moins un élément GRC dans ${avecGrc.length}, soit ${pct(avecGrc.length, n)}. Elle en attribue ${cc.length} au conseiller.`,
+      top.length > 0 && `Éléments GRC les plus fréquents : ${top.map((t) => `${t.k.toLowerCase()} (${t.cas} cas)`).join(" ; ")}.`,
+      process.length > 0 && `${pl(process.length, "remarque")} hors GRC (process, outils, saisie) : à remonter à la production, sans action de formation.`,
+      aClasser > 0 && `${pl(aClasser, "remarque")} de la CQ ${aClasser > 1 ? "restent" : "reste"} à classer : ouvre le détail des cas pour choisir l'élément de grille.`,
+      avecGrc.length > 0 && (aEc.length ? `${pl(aEc.length, "appel")} avec un élément GRC ${aEc.length > 1 ? "restent" : "reste"} à écouter : c'est ta liste de veille.` : "Tous les appels avec un élément GRC ont été écoutés ou traités.")
     ] }),
-    h("div", { className: "kpis" }, h(Kpi, { lib: "Détracteurs analysés", val: n, det: mois.length > 1 ? `sur ${mois.length} mois` : mois.length ? libMois(mois[0]) : "" }), h(Kpi, { lib: "Attribués au conseiller", val: cc.length, det: `${pct(cc.length, n)} des détracteurs` }), h(Kpi, { lib: "Écoutés", val: ecoutes.length, det: cc.length ? `sur ${cc.length} attribués au conseiller` : "" }), h(Kpi, { lib: "À écouter", val: aEc.length, det: aEc.length ? "liste de veille" : "rien en attente" })),
+    h("div", { className: "kpis" }, h(Kpi, { lib: "Détracteurs écoutés par la CQ", val: n, det: mois.length > 1 ? `sur ${mois.length} mois` : mois.length ? libMois(mois[0]) : "" }), h(Kpi, { lib: "Avec un élément GRC", val: avecGrc.length, det: `${pct(avecGrc.length, n)} des détracteurs` }), h(Kpi, { lib: "Attribués au conseiller par la CQ", val: cc.length, det: `${pct(cc.length, n)} des détracteurs` }), h(Kpi, { lib: "À écouter", val: aEc.length, det: avecGrc.length ? `${ecoutes.length} déjà écouté${ecoutes.length > 1 ? "s" : ""}` : "" })),
     h("div", { className: "actions", style: { margin: "4px 0 12px", flexWrap: "wrap" } }, h("button", { type: "button", className: "btn", onClick: exporter }, "Exporter (CSV)"), peutEditer && h("button", { type: "button", className: "btn", onClick: () => setVue("donnees") }, "Importer un fichier de la CQ"), peutEditer && mois.map((m) => h("button", { key: m, type: "button", className: "btn mini", onClick: () => supprimerMois(m) }, `Supprimer ${libMoisCourt(m)}`))),
-    h(Onglets, { liste: [{ id: "veille", lib: `À écouter (${aEc.length})` }, { id: "conseillers", lib: "Par conseiller" }, { id: "categories", lib: "Par catégorie" }, { id: "tous", lib: `Tous les cas (${n})` }], actif: onglet, onChange: setOnglet }),
-    onglet === "veille" && h("div", { className: "carte" }, h("h2", null, "Liste de veille : appels attribués au conseiller, pas encore écoutés"), h("p", { className: "sous" }, "« Créer l'écoute » ouvre une évaluation déjà remplie : agent, référence de l'appel, contexte « Suite à un écart » et catégorie de la CQ. Une fois l'écoute enregistrée avec cette référence, le cas sort de la liste."), aEc.length ? tableCas(aEc, actionsVeille) : h("p", { className: "petit" }, "Aucun appel attribué au conseiller en attente d'écoute sur la période.")),
-    onglet === "conseillers" && h("div", { className: "carte" }, h("h2", null, "Priorités de veille par conseiller"), h("p", { className: "sous" }, "Prioritaire : au moins un appel attribué au conseiller pas encore écouté, ou deux attribués sur la période. À suivre : un appel attribué, déjà écouté."), h("div", { className: "tab-wrap" }, h("table", { className: "tab" }, h("thead", null, h("tr", null, h("th", null, "Conseiller"), h("th", { className: "num" }, "Détracteurs"), h("th", { className: "num" }, "Attribués au conseiller"), h("th", null, "Catégories attribuées"), h("th", null, "Dernière écoute"), h("th", null, "Veille"), h("th", null))), h("tbody", null, cons.map((o) => h("tr", { key: o.k }, h("td", null, h("b", null, o.nom), !o.id && h("div", { className: "petit" }, "non reconnu")), h("td", { className: "num" }, o.n), h("td", { className: "num" }, o.cc), h("td", null, [...new Set(o.cats)].join(", ") || "—"), h("td", null, o.der ? fmtDate(o.der) : "—"), h("td", null, h("span", { className: `badge ${o.prio === "Prioritaire" ? "ko" : o.prio === "À suivre" ? "attente" : "ok"}` }, o.prio)), h("td", { className: "num" }, peutEditer && o.id && h("button", { type: "button", className: "btn mini", onClick: () => veille(o) }, "Écoute de veille")))))))),
-    onglet === "categories" && h("div", { className: "carte" }, h("h2", null, "Catégories d'insatisfaction"), h("div", { className: "tab-wrap" }, h("table", { className: "tab" }, h("thead", null, h("tr", null, h("th", null, "Catégorie"), h("th", { className: "num" }, "Détracteurs"), h("th", { className: "num" }, "dont conseiller"), h("th", { className: "num" }, "Part du total"))), h("tbody", null, cats.map((c) => h("tr", { key: c.cat }, h("td", null, c.cat), h("td", { className: "num" }, c.n), h("td", { className: "num" }, c.cc || "—"), h("td", { className: "num" }, pct(c.n, n)))))))),
-    onglet === "tous" && h("div", { className: "carte" }, h("div", { className: "actions", style: { marginBottom: 8 } }, h(Choix, { style: { width: 220 }, valeur: fOrig, onChange: setFOrig, options: ORIGINES_DET, vide: "Toutes les origines" })), tableCas([...liste].filter((x) => !fOrig || x.origine === fOrig).sort((a, b) => b.mois.localeCompare(a.mois) || (a.numero || 0) - (b.numero || 0)), actionsTous))
+    h(Onglets, { liste: [{ id: "grc", lib: "Éléments GRC" }, { id: "veille", lib: `À écouter (${aEc.length})` }, { id: "conseillers", lib: "Par conseiller" }, { id: "tous", lib: `Tous les cas (${n})` }], actif: onglet, onChange: setOnglet }),
+    onglet === "grc" && h(React.Fragment, null,
+      h("div", { className: "carte" }, h("h2", null, "Éléments GRC relevés par la CQ"), h("p", { className: "sous" }, "Lus dans les axes d'amélioration que la CQ note après chaque écoute. Un cas peut relever plusieurs éléments. C'est la base pour choisir les points à travailler en atelier et à cibler en écoute."), themes.length ? h("div", { className: "tab-wrap" }, h("table", { className: "tab" }, h("thead", null, h("tr", null, h("th", null, "Élément GRC"), h("th", { className: "num" }, "Cas"), h("th", { className: "num" }, "Part des détracteurs"), h("th", { className: "num" }, "dont attribués au conseiller"), h("th", null, "Conseillers concernés"), h("th", null))), h("tbody", null, themes.map((t) => h("tr", { key: t.k }, h("td", null, h("b", null, t.k)), h("td", { className: "num" }, t.cas), h("td", { className: "num" }, pct(t.cas, n)), h("td", { className: "num" }, t.cc || "—"), h("td", null, [...t.noms].sort().join(", ")), h("td", { className: "num" }, h("button", { type: "button", className: "btn mini", onClick: () => {
+        setFTheme(t.k);
+        setOnglet("tous");
+      } }, "Voir les cas"))))))) : h("p", { className: "petit" }, "Aucun élément GRC relevé sur la période.")),
+      (process.length > 0 || nonClasses.length > 0) && h("div", { className: "carte" }, h("h2", null, "Remarques hors GRC et à classer"), process.length > 0 && h("p", null, h("b", null, `Hors GRC (${process.length}) : `), [...new Set(process)].join(" · ")), nonClasses.length > 0 && h("p", null, h("b", null, `À classer (${nonClasses.length}) : `), [...new Set(nonClasses)].join(" · "))),
+      h("div", { className: "carte" }, h("h2", null, "Catégories d'insatisfaction de la CQ"), h("div", { className: "tab-wrap" }, h("table", { className: "tab" }, h("thead", null, h("tr", null, h("th", null, "Catégorie"), h("th", { className: "num" }, "Détracteurs"), h("th", { className: "num" }, "avec élément GRC"), h("th", { className: "num" }, "attribués au conseiller"))), h("tbody", null, cats.map((c) => h("tr", { key: c.cat }, h("td", null, c.cat), h("td", { className: "num" }, c.n), h("td", { className: "num" }, c.grc || "—"), h("td", { className: "num" }, c.cc || "—")))))))),
+    onglet === "veille" && h("div", { className: "carte" }, h("h2", null, "Liste de veille : appels avec un élément GRC, pas encore écoutés"), h("p", { className: "sous" }, "Les cas attribués au conseiller par la CQ sont en tête. « Créer l'écoute » ouvre une évaluation déjà remplie : agent, référence de l'appel, contexte « Suite à un écart » et éléments GRC relevés. Une fois l'écoute enregistrée avec cette référence, le cas sort de la liste."), aEc.length ? tableCas(aEc, actionsVeille) : h("p", { className: "petit" }, "Aucun appel avec un élément GRC en attente d'écoute sur la période.")),
+    onglet === "conseillers" && h("div", { className: "carte" }, h("h2", null, "Points à cibler en veille, par conseiller"), h("p", { className: "sous" }, "Prioritaire : au moins un appel avec un élément GRC pas encore écouté. À suivre : éléments GRC relevés, appels déjà écoutés. Veille normale : aucun élément GRC relevé par la CQ."), h("div", { className: "tab-wrap" }, h("table", { className: "tab" }, h("thead", null, h("tr", null, h("th", null, "Conseiller"), h("th", { className: "num" }, "Détracteurs"), h("th", { className: "num" }, "avec élément GRC"), h("th", null, "Points à cibler"), h("th", null, "Dernière écoute"), h("th", null, "Veille"), h("th", null))), h("tbody", null, cons.map((o) => h("tr", { key: o.k }, h("td", null, h("b", null, o.nom), !o.id && h("div", { className: "petit" }, "non reconnu"), o.cc > 0 && h("div", { className: "petit" }, `${o.cc} attribué${o.cc > 1 ? "s" : ""} par la CQ`)), h("td", { className: "num" }, o.n), h("td", { className: "num" }, o.grc), h("td", null, o.cibles.join(", ") || "—"), h("td", null, o.der ? fmtDate(o.der) : "—"), h("td", null, h("span", { className: `badge ${o.prio === "Prioritaire" ? "ko" : o.prio === "À suivre" ? "attente" : "ok"}` }, o.prio)), h("td", { className: "num" }, peutEditer && o.id && h("button", { type: "button", className: "btn mini", onClick: () => veille(o) }, "Écoute de veille")))))))),
+    onglet === "tous" && h("div", { className: "carte" }, h("div", { className: "actions", style: { marginBottom: 8, flexWrap: "wrap" } }, h(Choix, { style: { width: 240 }, valeur: fTheme, onChange: setFTheme, options: [...themes.map((t) => t.k), THEME_PROCESS, THEME_A_CLASSER], vide: "Tous les éléments" }), h(Choix, { style: { width: 220 }, valeur: fOrig, onChange: setFOrig, options: ORIGINES_DET, vide: "Toutes les responsabilités" })), tableCas([...liste].filter((x) => (!fOrig || x.origine === fOrig) && (!fTheme || x.axes.some((a) => a.theme === fTheme))).sort((a, b) => b.mois.localeCompare(a.mois) || (a.numero || 0) - (b.numero || 0)), actionsTous))
   );
 }
 function VueRetours({ ctx }) {
